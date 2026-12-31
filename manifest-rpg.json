@@ -1,0 +1,19 @@
+{
+  "id": "jack4u-pixel-rpg",
+  "name": "Jack4U Pixel RPG",
+  "short_name": "Jack4U RPG",
+  "start_url": "./rpg.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#0f172a",
+  "orientation": "landscape",
+  "icons": [
+    {
+      "src": "./icon-rpg-512.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

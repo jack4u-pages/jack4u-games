@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Jack4U Pixel RPG — Open World Survival</title>
+<link rel="manifest" href="manifest-rpg.json">
+<meta name="theme-color" content="#78350f">
+<link rel="apple-touch-icon" href="icon-rpg-512.png">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  body { background: #0c4a6e; color: #292524; font-family: 'Segoe UI', Tahoma, sans-serif; overflow: hidden; width: 100vw; height: 100vh; }
+  canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+  #loader { position: fixed; inset: 0; background: #291d12; color: #fef3c7; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 100; }
+  .l-box { width: 260px; height: 16px; background: #1c1917; border: 3px solid #d97706; border-radius: 4px; margin-top: 12px; padding: 2px; }
+  #l-bar { width: 0%; height: 100%; background: #22c55e; transition: width 0.15s; }
+
+  #top-bar { position: fixed; top: 0; left: 0; right: 0; height: 50px; background: linear-gradient(180deg, #f5ebd1, #e5cf94); border-bottom: 3px solid #78350f; display: flex; justify-content: space-between; align-items: center; padding: 0 10px; z-index: 20; box-shadow: 0 3px 8px rgba(0,0,0,0.4); }
+  .hud-left { display: flex; align-items: center; gap: 8px; }
+  .bag-btn { width: 36px; height: 36px; background: #854d0e; border: 2px solid #451a03; border-radius: 6px; display: flex; justify-content: center; align-items: center; font-size: 19px; cursor: pointer; }
+  .lvl-badge { width: 28px; height: 28px; border-radius: 50%; background: #dc2626; border: 2px solid #7f1d1d; color: #fff; font-weight: 900; font-size: 12px; display: flex; justify-content: center; align-items: center; }
+  .hearts-row { font-size: 13px; letter-spacing: 1px; line-height: 1.1; }
+  .seg-bar { width: 150px; height: 10px; background: #d6c289; border: 2px solid #78350f; margin-top: 2px; overflow: hidden; }
+  #xp-in { height: 100%; background: repeating-linear-gradient(90deg, #22c55e 0px, #22c55e 10px, #15803d 10px, #15803d 12px); width: 20%; }
+  .hud-mid { display: flex; gap: 9px; font-weight: 900; font-size: 12px; color: #451a03; flex-wrap: wrap; }
+  .hud-right { display: flex; gap: 5px; }
+  .btn-parch { background: #d97706; border: 2px solid #78350f; color: #fff; font-weight: 900; font-size: 11px; padding: 5px 8px; border-radius: 6px; cursor: pointer; text-shadow: 1px 1px 0 #451a03; }
+  .btn-parch:active { transform: translateY(1px); }
+
+  #quest-note { position: fixed; top: 56px; left: 10px; background: rgba(245, 235, 209, 0.94); border: 2px solid #78350f; border-radius: 6px; padding: 5px 10px; font-size: 11px; font-weight: 800; color: #451a03; max-width: 265px; pointer-events: none; z-index: 14; }
+  #compass-btn { position: fixed; top: 56px; right: 10px; width: 78px; height: 78px; border-radius: 50%; cursor: pointer; z-index: 22; }
+
+  #hotbar { position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 3px; background: #78350f; border: 3px solid #451a03; padding: 4px; border-radius: 6px; z-index: 25; box-shadow: 0 5px 15px rgba(0,0,0,0.6); }
+  .slot { width: 41px; height: 41px; background: #fef3c7; border: 2px solid #92400e; border-radius: 4px; display: flex; justify-content: center; align-items: center; font-size: 19px; position: relative; cursor: pointer; }
+  .slot.sel { border: 3px solid #dc2626; background: #fffbeb; transform: translateY(-3px); }
+  .slot span { position: absolute; bottom: 0; right: 2px; font-size: 10px; font-weight: 900; color: #451a03; }
+
+  #touch-pad { position: fixed; bottom: 58px; left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; z-index: 20; }
+  .analog-ring { width: 112px; height: 112px; border-radius: 50%; background: rgba(245, 235, 209, 0.45); border: 3px solid rgba(69, 26, 3, 0.75); display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); pointer-events: auto; padding: 4px; }
+  .analog-ring button { background: transparent; border: none; color: #451a03; font-weight: 900; font-size: 16px; touch-action: manipulation; }
+  .analog-center { background: rgba(245, 235, 209, 0.9) !important; border: 2px solid #78350f !important; border-radius: 50%; }
+  .right-pad { display: flex; flex-direction: column; gap: 8px; pointer-events: auto; align-items: flex-end; }
+  .quick-food { width: 48px; height: 48px; background: #fef3c7; border: 3px solid #78350f; border-radius: 8px; font-size: 20px; display: flex; justify-content: center; align-items: center; position: relative; cursor: pointer; }
+  .quick-food span { position: absolute; bottom: 1px; right: 3px; font-size: 10px; font-weight: 900; color: #451a03; }
+  .btn-circle { width: 64px; height: 64px; border-radius: 50%; background: rgba(245, 235, 209, 0.9); border: 3px solid #78350f; font-size: 23px; display: flex; justify-content: center; align-items: center; box-shadow: 0 4px 10px rgba(0,0,0,0.45); touch-action: manipulation; }
+
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: flex; justify-content: center; align-items: center; z-index: 50; padding: 14px; }
+  .hidden { display: none !important; }
+  .parch-box { background: #f5ebd1; border: 4px solid #78350f; border-radius: 10px; padding: 16px; max-width: 470px; width: 100%; text-align: center; color: #451a03; max-height: 88vh; overflow-y: auto; box-shadow: 0 15px 40px rgba(0,0,0,0.85); }
+  .c-item { display: flex; justify-content: space-between; align-items: center; background: #e5cf94; border: 2px solid #92400e; padding: 8px 10px; border-radius: 6px; margin-top: 6px; text-align: left; }
+  .inv-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+  .inv-cell { background: #fef3c7; border: 2px solid #92400e; border-radius: 6px; padding: 6px; font-size: 11px; font-weight: 800; }
+  #map-canvas { border: 3px solid #78350f; border-radius: 8px; margin-top: 8px; background: #0284c7; width: 270px; height: 270px; image-rendering: pixelated; }
+  #toast { position: fixed; top: 104px; left: 50%; transform: translateX(-50%); background: #451a03; border: 2px solid #fbbf24; color: #fef3c7; padding: 5px 14px; border-radius: 14px; font-size: 12px; font-weight: 800; z-index: 60; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="loader"><div style="font-size:44px;">🏝️⚔️🏰</div><h2 style="color:#fbbf24; margin-top:8px;">JACK4U PIXEL RPG</h2><p style="font-size:12px; color:#d6d3d1; margin-top:4px;">Membangun 4 pulau, interior rumah &amp; dungeon...</p><div class="l-box"><div id="l-bar"></div></div></div>
+<canvas id="game"></canvas>
+
+<div id="top-bar" class="hidden">
+  <div class="hud-left">
+    <div class="bag-btn" onclick="openModal('bag')">🎒</div>
+    <div class="lvl-badge" id="u-lvl">1</div>
+    <div><div class="hearts-row" id="u-hp">❤️❤️❤️❤️❤️❤️❤️</div><div class="seg-bar"><div id="xp-in"></div></div></div>
+  </div>
+  <div class="hud-mid"><span>🪙<b id="i-gold">25</b></span><span>🪵<b id="i-wood">6</b></span><span>🪨<b id="i-stone">4</b></span><span>⛓️<b id="i-iron">0</b></span><span>💎<b id="i-gem">0</b></span></div>
+  <div class="hud-right"><button class="btn-parch" onclick="openWorldMap()">🗺️ PETA</button><button class="btn-parch" onclick="openModal('craft')">⚒️</button><button class="btn-parch" onclick="saveGame(true)">💾</button><button class="btn-parch" onclick="toggleAudio()" id="b-snd">🔊</button></div>
+</div>
+
+<div id="quest-note" class="hidden">📜 <span id="q-txt">Masuki Pintu Pondok Kayu (E) atau jelajahi 4 Pulau!</span></div>
+<div id="compass-btn" class="hidden" onclick="openWorldMap()" title="Buka Peta Dunia"></div>
+<div id="toast">Info</div>
+
+<div id="hotbar" class="hidden">
+  <div class="slot sel" onclick="pickSlot(0)" id="s-0">🗡️<span>1</span></div>
+  <div class="slot" onclick="pickSlot(1)" id="s-1">🪓<span>1</span></div>
+  <div class="slot" onclick="pickSlot(2)" id="s-2">⛏️<span>1</span></div>
+  <div class="slot" onclick="pickSlot(3)" id="s-3">🎣<span>1</span></div>
+  <div class="slot" onclick="pickSlot(4)" id="s-4">🍖<span id="q-4">2</span></div>
+  <div class="slot" onclick="pickSlot(5)" id="s-5">🪜<span id="q-5">2</span></div>
+  <div class="slot" onclick="pickSlot(6)" id="s-6">🔥<span id="q-6">1</span></div>
+  <div class="slot" onclick="pickSlot(7)" id="s-7">🏺<span id="q-7">1</span></div>
+</div>
+
+<div id="touch-pad" class="hidden">
+  <div class="analog-ring"><div></div><button id="t-up">▲</button><div></div><button id="t-left">◀</button><button class="analog-center" onclick="doInteract()"></button><button id="t-right">▶</button><div></div><button id="t-down">▼</button><div></div></div>
+  <div class="right-pad">
+    <div class="quick-food" onclick="eatQuickFood()" title="Makan Cepat">🍖<span id="qf-cnt">2</span></div>
+    <button class="btn-circle" id="t-use">⚔️</button>
+  </div>
+</div>
+
+<div id="menu-modal" class="modal hidden">
+  <div class="parch-box">
+    <div style="font-size:40px;">🏝️⚔️🐉</div><h1 style="font-size:24px; color:#78350f; margin-top:4px;">JACK4U PIXEL RPG</h1>
+    <div style="font-size:11px; font-weight:900; color:#b45309;">OPEN WORLD SURVIVAL • EKI ZAKARIA (&lt;EZ/&gt;)</div>
+    <p style="font-size:12px; margin:12px 0; line-height:1.5;">Jelajahi 4 Pulau Raksasa (120x120), masuki Rumah &amp; Gua Tambang, pancing ikan di laut, buka peti harta karun, berdagang emas, dan kalahkan Raja Naga!</p>
+    <button class="btn-parch" style="width:100%; padding:12px; font-size:14px;" onclick="startRPG(false)">▶ PETUALANGAN BARU</button>
+    <button class="btn-parch hidden" id="btn-load" style="width:100%; padding:10px; margin-top:8px; background:#78350f;" onclick="startRPG(true)">📂 LANJUTKAN SAVE GAME</button>
+  </div>
+</div>
+
+<div id="map-modal" class="modal hidden">
+  <div class="parch-box">
+    <div style="display:flex; justify-content:space-between; align-items:center;"><h3>🗺️ PETA 4 PULAU JACK4U</h3><button class="btn-parch" onclick="closeModals()">✖</button></div>
+    <canvas id="map-canvas" width="270" height="270"></canvas>
+    <div style="display:flex; justify-content:center; gap:8px; font-size:11px; font-weight:800; margin-top:8px; flex-wrap:wrap;">
+      <span>🔴 Kamu</span><span>🏠 Rumah</span><span>🕳️ Gua Besi</span><span>❄️ Kuil Kristal</span><span>🐉 Raja Naga</span>
+    </div>
+  </div>
+</div>
+
+<div id="bag-modal" class="modal hidden"><div class="parch-box"><div style="display:flex; justify-content:space-between; align-items:center;"><h3>🎒 TAS &amp; PERALATAN</h3><button class="btn-parch" onclick="closeModals()">✖</button></div><div class="inv-grid" id="bag-grid"></div></div></div>
+<div id="craft-modal" class="modal hidden"><div class="parch-box"><div style="display:flex; justify-content:space-between; align-items:center;"><h3>⚒️ CRAFTING &amp; MEMASAK</h3><button class="btn-parch" onclick="closeModals()">✖</button></div><div id="craft-list" style="margin-top:8px;"></div></div></div>
+<div id="shop-modal" class="modal hidden"><div class="parch-box"><div style="display:flex; justify-content:space-between; align-items:center;"><h3>🪙 PEDAGANG PULAU</h3><button class="btn-parch" onclick="closeModals()">✖</button></div><div id="shop-list" style="margin-top:8px;"></div></div></div>
+<div id="chest-modal" class="modal hidden"><div class="parch-box"><div style="display:flex; justify-content:space-between; align-items:center;"><h3>📦 PETI PENYIMPANAN RUMAH</h3><button class="btn-parch" onclick="closeModals()">✖</button></div><div id="chest-list" style="margin-top:8px;"></div></div></div>
+<div id="talk-modal" class="modal hidden"><div class="parch-box"><div style="font-size:36px;" id="t-ava">🧙‍♂️</div><h3 style="margin:4px 0;" id="t-name">Tetua Desa Eki</h3><p id="talk-msg" style="font-size:13px; line-height:1.5; margin:10px 0 14px;"></p><button class="btn-parch" style="width:100%; padding:10px;" onclick="closeModals()">SIAP!</button></div></div>
+<script>
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let ac = null, snd = true, stepM = 0;
+function tone(f, t, d, v = 0.07) {
+  if (!snd) return;
+  if (!ac) ac = new AudioCtx();
+  if (ac.state === 'suspended') ac.resume();
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = t; o.frequency.setValueAtTime(f, ac.currentTime);
+  g.gain.setValueAtTime(v, ac.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + d);
+  o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + d);
+}
+setInterval(() => {
+  if (!snd || !running) return;
+  const notes = scene === 'cave' ? new Array(146, 165, 175, 146, 131) : new Array(262, 330, 392, 440, 392, 330, 294, 349);
+  tone(notes[stepM++ % notes.length], scene === 'cave' ? 'sawtooth' : 'triangle', 0.24, 0.035);
+}, 360);
+function toggleAudio() { snd = !snd; document.getElementById('b-snd').innerText = snd ? '🔊' : '🔇'; }
+
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+let W = canvas.width = window.innerWidth, H = canvas.height = window.innerHeight;
+window.addEventListener('resize', () => { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; });
+
+function drawPx(grid, pal, cx, cy, sc, shadow = true) {
+  const h = grid.length, w = grid[0].length;
+  const ox = Math.floor(cx - (w * sc) / 2), oy = Math.floor(cy - (h * sc) / 2);
+  if (shadow) {
+    ctx.fillStyle = 'rgba(0,0,0,0.26)';
+    ctx.beginPath(); ctx.ellipse(cx, oy + h * sc - 2, (w * sc) * 0.42, sc * 1.2, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  for (let r = 0; r < h; r++) {
+    for (let c = 0; c < w; c++) {
+      const k = grid[r][c];
+      if (k !== '.' && pal[k]) { ctx.fillStyle = pal[k]; ctx.fillRect(ox + c * sc, oy + r * sc, sc, sc); }
+    }
+  }
+}
+
+const P = { K: '#1c1917', W: '#f8fafc', S: '#cbd5e1', I: '#64748b', D: '#334155', B: '#78350f', L: '#b45309', Y: '#facc15', G: '#14532d', g: '#16a34a', l: '#4ade80', U: '#2563eb', C: '#38bdf8', R: '#dc2626', F: '#fed7aa', O: '#f97316' };
+const SP_HERO = ['....KKKKKK....','...KWWWWWWK...','..KWSSSSSSWK..','..KSKKKKKKSK..','..KSFFFFFFSK..','..KSSSSSSSSK..','.KKSSSSSSSSKK.','KWWSSSSSSSSWWK','KWWSSSSSSSSWWK','.KKDDDDDDDDKK.','..KSS....SSK..','..KKK....KKK..'];
+const SP_TREE = ['.....GGGG.....','...GGllllGG...','..GllllllllG..','.GlllgggglllG.','GlllgggggglllG','GllggggggggllG','.GggggggggggG.','..GGGGGGGGGG..','.....KBBK.....','.....KBBK.....','....KKBBKK....'];
+const SP_BERRY = ['....GGGGGG....','..GGgUUUggGG..','.GGgUUggUUgGG.','GGgUUggggUUgGG','GGggggUUggggGG','.GGGGGGGGGGGG.'];
+const SP_CHEST = ['..KKKKKKKK..','.KBBBBBBBBK.','KBYYYYYYYYBK','KBBBBKKBBBBK','KBBBBBBBBBBK','.KKKKKKKKKK.'];
+const SP_LIZARD = ['KK..........KK','.KK..GGGG..KK.','..KKGllllGKK..','.KGllYGGYllGK.','KKGllllllllGKK','.KKGllllllGKK.','KK...KKKK...KK'];
+const SP_ROCK = ['....KKKK....','..KKIIIIKK..','.KIIISSSIIK.','KIIISSSSIIIK','KDDDDDDDDDDK','.KKKKKKKKKK.'];
+const SP_DRAGON = ['RR...KKKK...RR','RRR.KYYYYK.RRR','.RRKRRRRRRKRR.','KRRRRYYYYRRRRK','KRRRRRRRRRRRRK','.KKRRRRRRRRKK.','..KKK....KKK..'];
+
+const TILE = 48, N = 120;
+let world = new Array(), cave = new Array(), houseMap = new Array();
+let objs = new Array(), caveObjs = new Array(), mobs = new Array(), caveMobs = new Array(), chests = new Array(), placed = new Array(), fx = new Array(), pops = new Array();
+let running = false, scene = 'world', curSlot = 0, animWalk = 0;
+
+const basePl = {
+  x: 60 * TILE, y: 62 * TILE, cx: 15 * TILE, cy: 26 * TILE, hx: 8 * TILE, hy: 11 * TILE,
+  hp: 160, maxHp: 160, lvl: 1, xp: 20, nextXp: 60, dir: 'down', swing: 0, hitCd: 0, wpn: 1, arm: 0,
+  inv: { gold: 25, wood: 6, stone: 4, iron: 0, gem: 0, berry: 4, fish: 1, meat: 2, fence: 2, fire: 1, pot: 1 },
+  storage: { wood: 0, stone: 0, iron: 0, gem: 0, fish: 0, meat: 0 }
+};
+let pl = JSON.parse(JSON.stringify(basePl));
+
+const HOUSE_DOOR = { x: 63 * TILE, y: 58 * TILE };
+const HOUSE_EXIT = { x: 8 * TILE, y: 13 * TILE };
+const CAVE_IN    = { x: 28 * TILE, y: 56 * TILE };
+const CAVE_OUT   = { x: 15 * TILE, y: 27 * TILE };
+const ELDER_POS  = { x: 61 * TILE, y: 60 * TILE };
+const SHOP_POS   = { x: 57 * TILE, y: 60 * TILE };
+
+function initWorlds() {
+  world = new Array(); objs = new Array(); mobs = new Array(); chests = new Array(); placed = new Array();
+  for (let r = 0; r < N; r++) {
+    let row = new Array();
+    for (let c = 0; c < N; c++) {
+      const dMid  = Math.hypot(c - 60, r - 60);
+      const dWest = Math.hypot(c - 26, r - 60);
+      const dNorth= Math.hypot(c - 60, r - 24);
+      const dEast = Math.hypot(c - 95, r - 60);
+      let t = 'water';
+      if (dMid < 18) t = 'grass'; else if (dMid < 20.5) t = 'sand';
+      else if (dWest < 15) t = 'dirt'; else if (dWest < 17.5) t = 'sand';
+      else if (dNorth < 15) t = 'snow'; else if (dNorth < 17.5) t = 'sand';
+      else if (dEast < 15) t = 'volcano'; else if (dEast < 17.5) t = 'sand';
+
+      if ((r >= 59 && r <= 61 && ((c >= 40 && c <= 43) || (c >= 77 && c <= 81))) ||
+          (c >= 59 && c <= 61 && r >= 38 && r <= 43)) t = 'bridge';
+      row.push(t);
+
+      if (Math.hypot(c - 60, r - 60) < 8 || Math.hypot(c - 28, r - 56) < 4) continue;
+      const rnd = Math.random();
+      if (t === 'grass') {
+        if (rnd < 0.08) objs.push({ x: c*TILE+24, y: r*TILE+24, k: 'tree', hp: 3 });
+        else if (rnd < 0.13) objs.push({ x: c*TILE+24, y: r*TILE+24, k: 'berry', hp: 2 });
+        else if (rnd < 0.15) objs.push({ x: c*TILE+24, y: r*TILE+24, k: 'rock', hp: 4 });
+        else if (rnd < 0.165) spawnMob(mobs, c*TILE+24, r*TILE+24, 'lizard');
+      } else if (t === 'dirt') {
+        if (rnd < 0.08) objs.push({ x: c*TILE+24, y: r*TILE+24, k: 'iron', hp: 4 });
+        else if (rnd < 0.12) spawnMob(mobs, c*TILE+24, r*TILE+24, 'lizard');
+      } else if (t === 'snow') {
+        if (rnd < 0.08) objs.push({ x: c*TILE+24, y: r*TILE+24, k: 'gem', hp: 5 });
+        else if (rnd < 0.12) spawnMob(mobs, c*TILE+24, r*TILE+24, 'wolf');
+      } else if (t === 'volcano') {
+        if (rnd < 0.07) objs.push({ x: c*TILE+24, y: r*TILE+24, k: 'gem', hp: 5 });
+        else if (rnd < 0.11) spawnMob(mobs, c*TILE+24, r*TILE+24, 'demon');
+      }
+    }
+    world.push(row);
+  }
+  chests.push({ id: 1, x: 52*TILE, y: 52*TILE, open: false, loot: '50 Koin + 3 Besi', give: () => { pl.inv.gold += 50; pl.inv.iron += 3; } });
+  chests.push({ id: 2, x: 22*TILE, y: 65*TILE, open: false, loot: '80 Koin + 3 Permata', give: () => { pl.inv.gold += 80; pl.inv.gem += 3; } });
+  chests.push({ id: 3, x: 60*TILE, y: 16*TILE, open: false, loot: 'Pedang Kristal +1', give: () => { pl.wpn++; } });
+  spawnMob(mobs, 96 * TILE, 60 * TILE, 'dragon');
+
+  houseMap = new Array();
+  for (let r = 0; r < 15; r++) {
+    let row = new Array();
+    for (let c = 0; c < 16; c++) row.push((r === 0 || r === 14 || c === 0 || c === 15) ? 'wall' : 'floor');
+    houseMap.push(row);
+  }
+
+  cave = new Array(); caveObjs = new Array(); caveMobs = new Array();
+  for (let r = 0; r < 30; r++) {
+    let row = new Array();
+    for (let c = 0; c < 30; c++) {
+      if (r === 0 || r === 29 || c === 0 || c === 29) { row.push('wall'); continue; }
+      row.push('cave');
+      if (Math.hypot(c - 15, r - 27) < 4) continue;
+      const rnd = Math.random();
+      if (rnd < 0.13) caveObjs.push({ x: c*TILE+24, y: r*TILE+24, k: 'iron', hp: 4 });
+      else if (rnd < 0.19) caveObjs.push({ x: c*TILE+24, y: r*TILE+24, k: 'gem', hp: 5 });
+      else if (rnd < 0.23) spawnMob(caveMobs, c*TILE+24, r*TILE+24, 'lizard');
+    }
+    cave.push(row);
+  }
+  spawnMob(caveMobs, 15 * TILE, 7 * TILE, 'dragon');
+}
+function spawnMob(arr, x, y, type) {
+  const boss = type === 'dragon';
+  arr.push({ x, y, type, boss, hp: boss ? 420 : 45, maxHp: boss ? 420 : 45, dmg: boss ? 32 : 11, spd: boss ? 1.5 : 1.6, flash: 0 });
+}
+const keys = {};
+window.addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (!running) return;
+  if (e.code === 'Space') useSlot();
+  if (e.code === 'KeyE') doInteract();
+  if (e.code === 'KeyM') openWorldMap();
+  if (e.code >= 'Digit1' && e.code <= 'Digit8') pickSlot(parseInt(e.code[5]) - 1);
+});
+window.addEventListener('keyup', e => keys[e.code] = false);
+
+function bindTouch(id, k) {
+  const el = document.getElementById(id);
+  el.addEventListener('touchstart', e => { e.preventDefault(); keys[k] = true; });
+  el.addEventListener('touchend', e => { e.preventDefault(); keys[k] = false; });
+}
+bindTouch('t-up', 'ArrowUp'); bindTouch('t-down', 'ArrowDown'); bindTouch('t-left', 'ArrowLeft'); bindTouch('t-right', 'ArrowRight');
+document.getElementById('t-use').addEventListener('touchstart', e => { e.preventDefault(); useSlot(); });
+
+function pickSlot(i) {
+  curSlot = i;
+  document.querySelectorAll('.slot').forEach((s, idx) => s.classList.toggle('sel', idx === i));
+  const icons = new Array('⚔️', '🪓', '⛏️', '🎣', '🍖', '🪜', '🔥', '🏺');
+  document.getElementById('t-use').innerText = icons[i];
+}
+
+function eatQuickFood() {
+  if (pl.inv.meat > 0) { pl.inv.meat--; pl.hp = Math.min(pl.maxHp, pl.hp + 50); tone(580, 'sine', 0.14); toast('🍖 Makan Daging (+50 HP)'); syncHUD(); }
+  else if (pl.inv.fish > 0) { pl.inv.fish--; pl.hp = Math.min(pl.maxHp, pl.hp + 35); tone(540, 'sine', 0.12); toast('🐟 Makan Ikan (+35 HP)'); syncHUD(); }
+  else if (pl.inv.berry > 0) { pl.inv.berry--; pl.hp = Math.min(pl.maxHp, pl.hp + 20); tone(500, 'sine', 0.12); toast('🫐 Makan Beri (+20 HP)'); syncHUD(); }
+  else toast('Makanan habis!');
+}
+
+function useSlot() {
+  const px = scene === 'cave' ? pl.cx : scene === 'house' ? pl.hx : pl.x;
+  const py = scene === 'cave' ? pl.cy : scene === 'house' ? pl.hy : pl.y;
+
+  if (curSlot === 3) {
+    if (scene !== 'world') { toast('Memancing hanya bisa di tepi laut luar!'); return; }
+    let nearWater = false;
+    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+      if (world[Math.floor(py/TILE)+dr]?.[Math.floor(px/TILE)+dc] === 'water') nearWater = true;
+    }
+    if (!nearWater) { toast('Berdirilah di tepi air laut/pantai untuk memancing!'); return; }
+    tone(420, 'sine', 0.2);
+    if (Math.random() < 0.75) { pl.inv.fish++; toast('🎣 Dapat 1 Ikan Segar!'); syncHUD(); }
+    else toast('🎣 Belum menyambar, coba lempar kail lagi!');
+    return;
+  }
+  if (curSlot === 4) { eatQuickFood(); return; }
+  if (curSlot === 5) {
+    if (pl.inv.fence > 0) { pl.inv.fence--; placed.push({ x: Math.floor(px/TILE)*TILE, y: Math.floor(py/TILE)*TILE - TILE, k: 'fence', sc: scene }); tone(300, 'triangle', 0.1); toast('🪜 Pagar terpasang!'); syncHUD(); }
+    else toast('Pagar habis!'); return;
+  }
+  if (curSlot === 6) {
+    if (pl.inv.fire > 0) { pl.inv.fire--; placed.push({ x: Math.floor(px/TILE)*TILE, y: Math.floor(py/TILE)*TILE - TILE, k: 'fire', sc: scene }); tone(420, 'sine', 0.14); toast('🔥 Api Unggun menyala!'); syncHUD(); }
+    else toast('Api unggun habis!'); return;
+  }
+  if (curSlot === 7) {
+    if (pl.inv.pot > 0) { pl.inv.pot--; pl.hp = Math.min(pl.maxHp, pl.hp + 90); tone(640, 'sine', 0.18); toast('🏺 Minum Ramuan (+90 HP)'); syncHUD(); }
+    else toast('Ramuan habis!'); return;
+  }
+
+  if (pl.swing > 0) return;
+  pl.swing = 14; tone(240, 'triangle', 0.1);
+  let hx = px, hy = py;
+  if (pl.dir === 'up') hy -= 34; if (pl.dir === 'down') hy += 34;
+  if (pl.dir === 'left') hx -= 34; if (pl.dir === 'right') hx += 34;
+
+  if (scene === 'world' || scene === 'cave') {
+    const listO = scene === 'cave' ? caveObjs : objs;
+    for (let i = listO.length - 1; i >= 0; i--) {
+      const o = listO[i];
+      if (Math.hypot(o.x - hx, o.y - hy) < 46) {
+        const bon = (curSlot === 1 && (o.k === 'tree' || o.k === 'berry')) || (curSlot === 2 && (o.k === 'rock' || o.k === 'iron' || o.k === 'gem')) ? 2 : 1;
+        o.hp -= bon; tone(480, 'square', 0.07, 0.07); spawnFx(o.x, o.y, '#fbbf24', 5);
+        if (o.hp <= 0) {
+          if (o.k === 'tree') { pl.inv.wood += 2; addPop(o.x, o.y, '+2 Kayu', '#fef08a'); }
+          if (o.k === 'berry') { pl.inv.berry += 2; addPop(o.x, o.y, '+2 Beri', '#93c5fd'); }
+          if (o.k === 'rock') { pl.inv.stone += 2; addPop(o.x, o.y, '+2 Batu', '#f8fafc'); }
+          if (o.k === 'iron') { pl.inv.iron += 2; addPop(o.x, o.y, '+2 Besi', '#60a5fa'); }
+          if (o.k === 'gem') { pl.inv.gem += 2; addPop(o.x, o.y, '+2 Permata', '#38bdf8'); }
+          listO.splice(i, 1);
+        }
+      }
+    }
+    const listM = scene === 'cave' ? caveMobs : mobs;
+    for (let i = listM.length - 1; i >= 0; i--) {
+      const m = listM[i];
+      if (Math.hypot(m.x - hx, m.y - hy) < 52) {
+        const dmg = (curSlot === 0 ? 18 : 10) + pl.wpn * 8 + (pl.lvl - 1) * 3;
+        m.hp -= dmg; m.flash = 6; tone(120, 'sawtooth', 0.12, 0.14);
+        spawnFx(m.x, m.y, '#ef4444', 7); addPop(m.x, m.y - 16, `-${dmg}`, '#fca5a5');
+        if (m.hp <= 0) {
+          pl.xp += m.boss ? 280 : 25; pl.inv.gold += m.boss ? 150 : 8;
+          if (pl.xp >= pl.nextXp) { pl.xp -= pl.nextXp; pl.lvl++; pl.nextXp = Math.floor(pl.nextXp * 1.4); pl.maxHp += 20; pl.hp = pl.maxHp; toast(`⭐ NAIK LEVEL ${pl.lvl}!`); }
+          pl.inv.meat++; if (m.boss) { pl.inv.gem += 6; toast('🏆 RAJA NAGA DIKALAHKAN!'); }
+          listM.splice(i, 1);
+        }
+      }
+    }
+  }
+  syncHUD();
+}
+
+function doInteract() {
+  if (scene === 'world') {
+    if (Math.hypot(pl.x - HOUSE_DOOR.x, pl.y - HOUSE_DOOR.y) < 58) {
+      scene = 'house'; pl.hx = HOUSE_EXIT.x; pl.hy = HOUSE_EXIT.y - 38; toast('🏠 Masuk ke Dalam Rumah!'); return;
+    }
+    if (Math.hypot(pl.x - CAVE_IN.x, pl.y - CAVE_IN.y) < 58) {
+      scene = 'cave'; pl.cx = CAVE_OUT.x; pl.cy = CAVE_OUT.y - 38; toast('🕳️ Masuk ke Gua Tambang!'); return;
+    }
+    for (const ch of chests) {
+      if (!ch.open && Math.hypot(pl.x - ch.x, pl.y - ch.y) < 54) {
+        ch.open = true; ch.give(); tone(620, 'sine', 0.2); toast(`🎁 Peti Dibuka: ${ch.loot}!`); syncHUD(); return;
+      }
+    }
+    if (Math.hypot(pl.x - ELDER_POS.x, pl.y - ELDER_POS.y) < 62) {
+      document.getElementById('t-ava').innerText = '🧙‍♂️'; document.getElementById('t-name').innerText = 'Tetua Desa Eki';
+      document.getElementById('talk-msg').innerText = 'Masuklah ke Pintu Rumah di belakangmu untuk tidur & menyimpan barang di Peti! Seberangi jembatan ke Pulau Barat (Gua Tambang), Pulau Utara (Kristal), dan Pulau Timur (Raja Naga)!';
+      document.getElementById('talk-modal').classList.remove('hidden'); return;
+    }
+    if (Math.hypot(pl.x - SHOP_POS.x, pl.y - SHOP_POS.y) < 62) { openModal('shop'); return; }
+  } else if (scene === 'house') {
+    if (Math.hypot(pl.hx - HOUSE_EXIT.x, pl.hy - HOUSE_EXIT.y) < 58) { scene = 'world'; toast('☀️ Keluar ke Halaman Rumah!'); return; }
+    if (Math.hypot(pl.hx - 3*TILE, pl.hy - 4*TILE) < 65) { pl.hp = pl.maxHp; tone(520, 'sine', 0.25); toast('🛏️ Tidur Nyenyak! HP Pulih 100%!'); syncHUD(); return; }
+    if (Math.hypot(pl.hx - 12*TILE, pl.hy - 4*TILE) < 65) { openModal('chest'); return; }
+    if (Math.hypot(pl.hx - 8*TILE, pl.hy - 3*TILE) < 75) { openModal('craft'); return; }
+  } else if (scene === 'cave') {
+    if (Math.hypot(pl.cx - CAVE_OUT.x, pl.cy - CAVE_OUT.y) < 58) { scene = 'world'; toast('☀️ Keluar dari Gua Tambang!'); return; }
+  }
+  toast('Dekati Pintu, Tempat Tidur, Peti, atau NPC lalu tekan E / Tengah Analog.');
+}
+function openWorldMap() {
+  const mc = document.getElementById('map-canvas');
+  const mctx = mc.getContext('2d');
+  const sc = 270 / N;
+  const colMap = { water: '#0284c7', sand: '#fde047', grass: '#22c55e', dirt: '#b45309', snow: '#f8fafc', volcano: '#7f1d1d', bridge: '#78350f' };
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      mctx.fillStyle = colMap[world[r][c]] || '#0284c7';
+      mctx.fillRect(c * sc, r * sc, sc + 0.6, sc + 0.6);
+    }
+  }
+  mctx.fillStyle = '#fef08a'; mctx.fillRect((HOUSE_DOOR.x/TILE)*sc - 4, (HOUSE_DOOR.y/TILE)*sc - 4, 8, 8);
+  mctx.fillStyle = '#1e3a8a'; mctx.fillRect((CAVE_IN.x/TILE)*sc - 4, (CAVE_IN.y/TILE)*sc - 4, 8, 8);
+  mctx.fillStyle = '#38bdf8'; mctx.fillRect(60*sc - 4, 20*sc - 4, 8, 8);
+  mctx.fillStyle = '#a855f7'; mctx.fillRect(96*sc - 4, 60*sc - 4, 9, 9);
+  mctx.fillStyle = '#dc2626'; mctx.beginPath(); mctx.arc((pl.x/TILE)*sc, (pl.y/TILE)*sc, 5, 0, Math.PI*2); mctx.fill();
+  mctx.strokeStyle = '#fff'; mctx.lineWidth = 1.5; mctx.stroke();
+  document.getElementById('map-modal').classList.remove('hidden');
+}
+
+function openModal(type) {
+  if (type === 'bag') {
+    document.getElementById('bag-grid').innerHTML = `<div class="inv-cell">🪙 Emas<br>${pl.inv.gold}</div><div class="inv-cell">🪵 Kayu<br>${pl.inv.wood}</div><div class="inv-cell">🪨 Batu<br>${pl.inv.stone}</div><div class="inv-cell">⛓️ Besi<br>${pl.inv.iron}</div><div class="inv-cell">💎 Permata<br>${pl.inv.gem}</div><div class="inv-cell">🐟 Ikan<br>${pl.inv.fish}</div><div class="inv-cell">🍖 Daging<br>${pl.inv.meat}</div><div class="inv-cell">🫐 Beri<br>${pl.inv.berry}</div>`;
+    document.getElementById('bag-modal').classList.remove('hidden');
+  } else if (type === 'craft') {
+    const recipes = [
+      { name: 'Pedang Baja Tempa (ATK+)', info: '4 Kayu, 4 Besi', cost: { wood: 4, iron: 4 }, run: () => pl.wpn++ },
+      { name: 'Pedang Kristal Naga (ATK++)', info: '4 Besi, 4 Permata', cost: { iron: 4, gem: 4 }, run: () => pl.wpn += 2 },
+      { name: 'Zirah Kesatria (+40 HP)', info: '5 Besi, 2 Batu', cost: { iron: 5, stone: 2 }, run: () => { pl.maxHp += 40; pl.hp = pl.maxHp; pl.arm++; } },
+      { name: 'Panggang Ikan (+1 Daging/Steak)', info: '1 Ikan Segar + 1 Kayu', cost: { fish: 1, wood: 1 }, run: () => pl.inv.meat++ },
+      { name: 'Buat Pagar Kayu (x3)', info: '3 Kayu', cost: { wood: 3 }, run: () => pl.inv.fence += 3 },
+      { name: 'Buat Api Unggun (x1)', info: '4 Kayu, 2 Batu', cost: { wood: 4, stone: 2 }, run: () => pl.inv.fire += 1 },
+      { name: 'Ramuan Merah (+90 HP)', info: '3 Beri, 1 Permata', cost: { berry: 3, gem: 1 }, run: () => pl.inv.pot += 1 }
+    ];
+    const el = document.getElementById('craft-list'); el.innerHTML = '';
+    recipes.forEach(c => {
+      let ok = true; for (const [k, v] of Object.entries(c.cost)) if ((pl.inv[k] || 0) < v) ok = false;
+      const r = document.createElement('div'); r.className = 'c-item';
+      r.innerHTML = `<div><b>${c.name}</b><div style="font-size:11px;">Butuh: ${c.info}</div></div><button class="btn-parch" ${ok?'':'disabled style="opacity:0.4;"'}>BUAT</button>`;
+      r.querySelector('button').onclick = () => { for (const [k, v] of Object.entries(c.cost)) pl.inv[k] -= v; c.run(); tone(500,'sine',0.14); toast(`✅ ${c.name}!`); syncHUD(); openModal('craft'); };
+      el.appendChild(r);
+    });
+    document.getElementById('craft-modal').classList.remove('hidden');
+  } else if (type === 'shop') {
+    const trades = [
+      { name: 'Jual 2 Kayu -> +10 Emas', ok: () => pl.inv.wood >= 2, run: () => { pl.inv.wood -= 2; pl.inv.gold += 10; } },
+      { name: 'Jual 1 Ikan -> +15 Emas', ok: () => pl.inv.fish >= 1, run: () => { pl.inv.fish -= 1; pl.inv.gold += 15; } },
+      { name: 'Jual 1 Permata -> +40 Emas', ok: () => pl.inv.gem >= 1, run: () => { pl.inv.gem -= 1; pl.inv.gold += 40; } },
+      { name: 'Beli 2 Bijih Besi (30 Emas)', ok: () => pl.inv.gold >= 30, run: () => { pl.inv.gold -= 30; pl.inv.iron += 2; } },
+      { name: 'Beli Ramuan Merah (25 Emas)', ok: () => pl.inv.gold >= 25, run: () => { pl.inv.gold -= 25; pl.inv.pot += 1; } }
+    ];
+    const el = document.getElementById('shop-list'); el.innerHTML = '';
+    trades.forEach(t => {
+      const r = document.createElement('div'); r.className = 'c-item';
+      r.innerHTML = `<b>${t.name}</b><button class="btn-parch" ${t.ok()?'':'disabled style="opacity:0.4;"'}>TUKAR</button>`;
+      r.querySelector('button').onclick = () => { t.run(); tone(560,'sine',0.12); toast('🪙 Transaksi berhasil!'); syncHUD(); openModal('shop'); };
+      el.appendChild(r);
+    });
+    document.getElementById('shop-modal').classList.remove('hidden');
+  } else if (type === 'chest') {
+    const items = new Array('wood', 'stone', 'iron', 'gem', 'fish', 'meat');
+    const labels = { wood: '🪵 Kayu', stone: '🪨 Batu', iron: '⛓️ Besi', gem: '💎 Permata', fish: '🐟 Ikan', meat: '🍖 Daging' };
+    const el = document.getElementById('chest-list'); el.innerHTML = '';
+    items.forEach(k => {
+      const r = document.createElement('div'); r.className = 'c-item';
+      r.innerHTML = `<span><b>${labels[k]}</b> (Tas: ${pl.inv[k]} | Peti: ${pl.storage[k]})</span><div><button class="btn-parch" onclick="moveChest('${k}',1)">+Simpan</button> <button class="btn-parch" onclick="moveChest('${k}',-1)">Ambil</button></div>`;
+      el.appendChild(r);
+    });
+    document.getElementById('chest-modal').classList.remove('hidden');
+  }
+}
+function moveChest(k, dir) {
+  if (dir === 1 && pl.inv[k] > 0) { pl.inv[k]--; pl.storage[k]++; }
+  else if (dir === -1 && pl.storage[k] > 0) { pl.storage[k]--; pl.inv[k]++; }
+  syncHUD(); openModal('chest');
+}
+function closeModals() { new Array('bag-modal','craft-modal','shop-modal','chest-modal','talk-modal','map-modal').forEach(id => document.getElementById(id).classList.add('hidden')); }
+
+function update() {
+  if (!running) return;
+  let dx = 0, dy = 0;
+  if (keys['KeyW'] || keys['ArrowUp']) { dy = -1; pl.dir = 'up'; }
+  if (keys['KeyS'] || keys['ArrowDown']) { dy = 1; pl.dir = 'down'; }
+  if (keys['KeyA'] || keys['ArrowLeft']) { dx = -1; pl.dir = 'left'; }
+  if (keys['KeyD'] || keys['ArrowRight']) { dx = 1; pl.dir = 'right'; }
+  if (dx !== 0 || dy !== 0) {
+    animWalk += 0.25;
+    if (dx !== 0 && dy !== 0) { dx *= 0.707; dy *= 0.707; }
+    const spd = 3.8;
+    if (scene === 'world') {
+      const nx = pl.x + dx * spd, ny = pl.y + dy * spd;
+      const tc = Math.floor(nx / TILE), tr = Math.floor(ny / TILE);
+      if (tc >= 1 && tc < N - 1 && tr >= 1 && tr < N - 1 && world[tr][tc] !== 'water') { pl.x = nx; pl.y = ny; }
+    } else if (scene === 'house') {
+      const nx = pl.hx + dx * spd, ny = pl.hy + dy * spd;
+      const tc = Math.floor(nx / TILE), tr = Math.floor(ny / TILE);
+      if (tc >= 1 && tc < 15 && tr >= 1 && tr < 14 && houseMap[tr][tc] !== 'wall') { pl.hx = nx; pl.hy = ny; }
+    } else if (scene === 'cave') {
+      const nx = pl.cx + dx * spd, ny = pl.cy + dy * spd;
+      const tc = Math.floor(nx / TILE), tr = Math.floor(ny / TILE);
+      if (tc >= 1 && tc < 29 && tr >= 1 && tr < 29 && cave[tr][tc] !== 'wall') { pl.cx = nx; pl.cy = ny; }
+    }
+  }
+  if (pl.swing > 0) pl.swing--; if (pl.hitCd > 0) pl.hitCd--;
+
+  if (scene === 'world' || scene === 'cave') {
+    const px = scene === 'cave' ? pl.cx : pl.x, py = scene === 'cave' ? pl.cy : pl.y;
+    (scene === 'cave' ? caveMobs : mobs).forEach(m => {
+      if (m.flash > 0) m.flash--;
+      const d = Math.hypot(px - m.x, py - m.y);
+      if (d < 240) {
+        const a = Math.atan2(py - m.y, px - m.x);
+        m.x += Math.cos(a) * m.spd; m.y += Math.sin(a) * m.spd;
+        if (d < 34 && pl.hitCd <= 0) {
+          const hurt = Math.max(3, m.dmg - pl.arm * 4);
+          pl.hp -= hurt; pl.hitCd = 45; tone(95, 'sawtooth', 0.2, 0.15);
+          addPop(px, py - 18, `-${hurt}`, '#ef4444');
+          if (pl.hp <= 0) { pl.hp = pl.maxHp; scene = 'house'; pl.hx = 4*TILE; pl.hy = 5*TILE; toast('💀 Pingsan! Terbangun di Tempat Tidur Rumah.'); }
+          syncHUD();
+        }
+      }
+    });
+  }
+  for (let i = fx.length - 1; i >= 0; i--) { fx[i].x += fx[i].vx; fx[i].y += fx[i].vy; if (--fx[i].life <= 0) fx.splice(i, 1); }
+  for (let i = pops.length - 1; i >= 0; i--) { pops[i].y -= 0.7; if (--pops[i].life <= 0) pops.splice(i, 1); }
+}
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  const px = scene === 'cave' ? pl.cx : scene === 'house' ? pl.hx : pl.x;
+  const py = scene === 'cave' ? pl.cy : scene === 'house' ? pl.hy : pl.y;
+  const camX = px - W / 2, camY = py - H / 2;
+  const grid = scene === 'cave' ? cave : scene === 'house' ? houseMap : world;
+  const maxR = grid.length, maxC = grid[0].length;
+  const c0 = Math.max(0, Math.floor(camX / TILE)), c1 = Math.min(maxC - 1, Math.ceil((camX + W) / TILE));
+  const r0 = Math.max(0, Math.floor(camY / TILE)), r1 = Math.min(maxR - 1, Math.ceil((camY + H) / TILE));
+
+  const mainCol = { grass: '#3b8d32', sand: '#f6e39c', dirt: '#b9975b', snow: '#e0f2fe', volcano: '#57534e', water: '#1d9bf0', bridge: '#92400e', cave: '#3f3b37', floor: '#b45309', wall: '#291d12' };
+  const dotCol  = { grass: '#2d6e26', sand: '#e3cb78', dirt: '#9a7b46', snow: '#bae6fd', volcano: '#44403c', water: '#7dd3fc', bridge: '#78350f', cave: '#292524', floor: '#92400e', wall: '#1c1917' };
+  const waveShift = Math.floor(Date.now() / 350) % 2;
+
+  for (let r = r0; r <= r1; r++) {
+    for (let c = c0; c <= c1; c++) {
+      const t = grid[r][c];
+      const sx = c * TILE - camX, sy = r * TILE - camY;
+      ctx.fillStyle = mainCol[t] || '#3b8d32';
+      ctx.fillRect(sx, sy, TILE + 1, TILE + 1);
+      ctx.fillStyle = dotCol[t];
+      if (t === 'water') {
+        const wx = waveShift * 8; ctx.fillRect(sx + 6 + wx, sy + 12, 14, 3); ctx.fillRect(sx + 22 - wx, sy + 32, 14, 3);
+      } else if (t === 'bridge' || t === 'floor') {
+        ctx.fillRect(sx, sy + 14, TILE, 3); ctx.fillRect(sx, sy + 34, TILE, 3);
+      } else {
+        ctx.fillRect(sx + 6, sy + 8, 4, 4); ctx.fillRect(sx + 26, sy + 28, 4, 4);
+      }
+    }
+  }
+
+  if (scene === 'world') {
+    const hx = 61.8 * TILE - camX, hy = 55.5 * TILE - camY;
+    ctx.fillStyle = '#57534e'; ctx.fillRect(hx, hy + 28, 112, 86);
+    ctx.fillStyle = '#78350f'; for (let y = 0; y < 28; y += 7) ctx.fillRect(hx, hy + y, 112, 5);
+    ctx.fillStyle = '#1c1917'; ctx.fillRect(hx + 42, hy + 62, 28, 52);
+    ctx.fillStyle = '#fef08a'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🏠 MASUK RUMAH (E)', hx + 56, hy - 6);
+
+    const gx = CAVE_IN.x - camX, gy = CAVE_IN.y - camY;
+    ctx.fillStyle = '#5c3a1e'; ctx.fillRect(gx - 56, gy - 36, 112, 48);
+    ctx.fillStyle = '#1c1917'; ctx.beginPath(); ctx.arc(gx, gy + 12, 22, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = '#f5ebd1'; ctx.fillRect(gx - 38, gy - 58, 76, 18);
+    ctx.fillStyle = '#451a03'; ctx.fillText('⛓️💎 GUA (E)', gx, gy - 45);
+
+    drawPx(SP_HERO, { ...P, W: '#7e22ce', S: '#9333ea' }, ELDER_POS.x - camX, ELDER_POS.y - camY, 3);
+    ctx.fillStyle = '#fef08a'; ctx.fillText('Tetua Eki (E)', ELDER_POS.x - camX, ELDER_POS.y - camY - 24);
+    drawPx(SP_HERO, { ...P, W: '#d97706', S: '#f59e0b' }, SHOP_POS.x - camX, SHOP_POS.y - camY, 3);
+    ctx.fillStyle = '#fde047'; ctx.fillText('🪙 Pedagang (E)', SHOP_POS.x - camX, SHOP_POS.y - camY - 24);
+
+    chests.forEach(ch => {
+      const sx = ch.x - camX, sy = ch.y - camY;
+      drawPx(SP_CHEST, ch.open ? { ...P, Y: '#44403c' } : P, sx, sy, 3.2);
+      if (!ch.open) { ctx.fillStyle = '#fef08a'; ctx.fillText('🎁 Peti (E)', sx, sy - 20); }
+    });
+  } else if (scene === 'house') {
+    const bx = 3 * TILE - camX, by = 4 * TILE - camY;
+    ctx.fillStyle = '#78350f'; ctx.fillRect(bx - 24, by - 32, 48, 76);
+    ctx.fillStyle = '#dc2626'; ctx.fillRect(bx - 20, by - 10, 40, 50);
+    ctx.fillStyle = '#f8fafc'; ctx.fillRect(bx - 18, by - 28, 36, 16);
+    ctx.fillStyle = '#fef08a'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🛏️ TIDUR / HEAL (E)', bx, by - 38);
+
+    const wx = 8 * TILE - camX, wy = 3 * TILE - camY;
+    ctx.fillStyle = '#78350f'; ctx.fillRect(wx - 32, wy - 18, 64, 36);
+    ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(wx + 14, wy, 10, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#fef08a'; ctx.fillText('⚒️ CRAFT & MASAK (E)', wx, wy - 24);
+
+    const cx = 12 * TILE - camX, cy = 4 * TILE - camY;
+    drawPx(SP_CHEST, P, cx, cy, 4);
+    ctx.fillStyle = '#fef08a'; ctx.fillText('📦 PETI SIMPAN (E)', cx, cy - 26);
+
+    const ex = HOUSE_EXIT.x - camX, ey = HOUSE_EXIT.y - camY;
+    ctx.fillStyle = '#dc2626'; ctx.fillRect(ex - 24, ey - 12, 48, 28);
+    ctx.fillStyle = '#fff'; ctx.fillText('🚪 KELUAR RUMAH (E)', ex, ey - 18);
+  } else if (scene === 'cave') {
+    const ox = CAVE_OUT.x - camX, oy = CAVE_OUT.y - camY;
+    ctx.fillStyle = '#d97706'; ctx.fillRect(ox - 16, oy - 22, 32, 44);
+    ctx.fillStyle = '#fef3c7'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('⬆️ KELUAR GUA (E)', ox, oy - 28);
+  }
+
+  placed.filter(b => b.sc === scene).forEach(b => {
+    const sx = b.x - camX + 24, sy = b.y - camY + 24;
+    if (b.k === 'fence') { ctx.fillStyle = '#78350f'; ctx.fillRect(sx - 24, sy - 6, 48, 7); ctx.fillRect(sx - 24, sy + 5, 48, 6); }
+    else { ctx.fillStyle = '#78350f'; ctx.fillRect(sx - 12, sy + 4, 24, 8); ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(sx, sy - 3, 9 + Math.sin(Date.now()/80)*2, 0, Math.PI*2); ctx.fill(); }
+  });
+
+  if (scene === 'world' || scene === 'cave') {
+    (scene === 'cave' ? caveObjs : objs).forEach(o => {
+      const sx = o.x - camX, sy = o.y - camY;
+      if (sx < -60 || sx > W + 60 || sy < -60 || sy > H + 60) return;
+      if (o.k === 'tree') drawPx(SP_TREE, P, sx, sy, 4.5);
+      else if (o.k === 'berry') drawPx(SP_BERRY, P, sx, sy, 3.2);
+      else if (o.k === 'rock') drawPx(SP_ROCK, P, sx, sy, 3);
+      else if (o.k === 'iron') drawPx(SP_ROCK, { ...P, S: '#60a5fa', I: '#2563eb' }, sx, sy, 3);
+      else if (o.k === 'gem') drawPx(SP_ROCK, { ...P, S: '#38bdf8', I: '#0284c7' }, sx, sy, 3);
+    });
+    (scene === 'cave' ? caveMobs : mobs).forEach(m => {
+      const sx = m.x - camX, sy = m.y - camY;
+      if (sx < -80 || sx > W + 80 || sy < -80 || sy > H + 80) return;
+      if (m.boss) drawPx(SP_DRAGON, P, sx, sy, 4.5);
+      else drawPx(SP_LIZARD, m.type === 'wolf' ? { ...P, G: '#94a3b8', g: '#cbd5e1', l: '#f8fafc' } : m.type === 'demon' ? { ...P, G: '#991b1b', g: '#dc2626', l: '#f97316' } : P, sx, sy, 3);
+      ctx.fillStyle = '#1c1917'; ctx.fillRect(sx - 18, sy - 26, 36, 5);
+      ctx.fillStyle = '#dc2626'; ctx.fillRect(sx - 18, sy - 26, 36 * (m.hp / m.maxHp), 5);
+    });
+  }
+
+  const cx = W / 2, cy = H / 2 + Math.sin(animWalk) * 2;
+  if (pl.hitCd % 4 < 2) drawPx(SP_HERO, P, cx, cy, 3.2);
+  if (pl.swing > 0) {
+    ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 4; ctx.beginPath();
+    const a = pl.dir === 'right' ? 0 : pl.dir === 'down' ? Math.PI/2 : pl.dir === 'left' ? Math.PI : -Math.PI/2;
+    ctx.arc(cx, cy, 36, a - 0.8, a + 0.8); ctx.stroke();
+  }
+
+  fx.forEach(f => { ctx.fillStyle = f.c; ctx.fillRect(f.x - camX, f.y - camY, 4, 4); });
+  pops.forEach(t => { ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = t.c; ctx.textAlign = 'center'; ctx.fillText(t.txt, t.x - camX, t.y - camY); });
+
+  if (scene === 'cave') {
+    const grd = ctx.createRadialGradient(cx, cy, 55, cx, cy, 250);
+    grd.addColorStop(0, 'rgba(0,0,0,0)'); grd.addColorStop(1, 'rgba(0,0,0,0.65)');
+    ctx.fillStyle = grd; ctx.fillRect(0, 0, W, H);
+  }
+  drawMiniRadar();
+}
+
+function drawMiniRadar() {
+  const rx = W - 49, ry = 95, rad = 34;
+  ctx.fillStyle = '#d97706'; ctx.beginPath(); ctx.arc(rx, ry, rad + 6, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#0ea5e9'; ctx.beginPath(); ctx.arc(rx, ry, rad, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(rx, ry, 10, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.arc(rx - 16, ry, 7, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(rx, ry - 16, 7, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#7f1d1d'; ctx.beginPath(); ctx.arc(rx + 16, ry, 7, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = '#451a03'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(rx, ry, rad + 4, 0, Math.PI*2); ctx.stroke();
+  const sc = (rad * 1.6) / N;
+  ctx.fillStyle = '#dc2626'; ctx.fillRect(rx + (pl.x/TILE - 60)*sc - 2, ry + (pl.y/TILE - 60)*sc - 2, 4, 4);
+  ctx.fillStyle = '#fef3c7'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('PETA', rx, ry + rad + 12);
+}
+
+function spawnFx(x, y, c, n) { for (let i = 0; i < n; i++) fx.push({ x, y, vx: (Math.random()-0.5)*4, vy: (Math.random()-0.5)*4, c, life: 16 }); }
+function addPop(x, y, txt, c) { pops.push({ x, y, txt, c, life: 32 }); }
+function toast(m) { const t = document.getElementById('toast'); t.innerText = m; t.style.opacity = 1; clearTimeout(window._t); window._t = setTimeout(() => t.style.opacity = 0, 2200); }
+
+function syncHUD() {
+  document.getElementById('u-lvl').innerText = pl.lvl;
+  const hc = Math.max(1, Math.ceil((pl.hp / pl.maxHp) * 7));
+  document.getElementById('u-hp').innerText = '❤️'.repeat(hc) + '🖤'.repeat(7 - hc);
+  document.getElementById('xp-in').style.width = `${(pl.xp / pl.nextXp) * 100}%`;
+  document.getElementById('i-gold').innerText = pl.inv.gold;
+  document.getElementById('i-wood').innerText = pl.inv.wood;
+  document.getElementById('i-stone').innerText = pl.inv.stone;
+  document.getElementById('i-iron').innerText = pl.inv.iron;
+  document.getElementById('i-gem').innerText = pl.inv.gem;
+  document.getElementById('q-4').innerText = pl.inv.meat;
+  document.getElementById('qf-cnt').innerText = pl.inv.meat + pl.inv.fish + pl.inv.berry;
+  document.getElementById('q-5').innerText = pl.inv.fence;
+  document.getElementById('q-6').innerText = pl.inv.fire;
+  document.getElementById('q-7').innerText = pl.inv.pot;
+}
+
+function saveGame(msg) { localStorage.setItem('jack4u_srpg_full', JSON.stringify({ pl, placed })); if (msg) toast('💾 Progres tersimpan!'); }
+function startRPG(load) {
+  initWorlds();
+  if (load && localStorage.getItem('jack4u_srpg_full')) {
+    const s = JSON.parse(localStorage.getItem('jack4u_srpg_full'));
+    pl = Object.assign(JSON.parse(JSON.stringify(basePl)), s.pl); placed = s.placed || new Array();
+  } else { pl = JSON.parse(JSON.stringify(basePl)); }
+  document.getElementById('menu-modal').classList.add('hidden');
+  document.getElementById('top-bar').classList.remove('hidden');
+  document.getElementById('quest-note').classList.remove('hidden');
+  document.getElementById('compass-btn').classList.remove('hidden');
+  document.getElementById('hotbar').classList.remove('hidden');
+  document.getElementById('touch-pad').classList.remove('hidden');
+  syncHUD(); running = true;
+  setInterval(() => { if (running) saveGame(false); }, 15000);
+  requestAnimationFrame(loop);
+}
+function loop() { update(); draw(); requestAnimationFrame(loop); }
+
+let lp = 0;
+const liv = setInterval(() => {
+  lp += 25; document.getElementById('l-bar').style.width = lp + '%';
+  if (lp >= 100) {
+    clearInterval(liv);
+    setTimeout(() => {
+      document.getElementById('loader').classList.add('hidden');
+      document.getElementById('menu-modal').classList.remove('hidden');
+      if (localStorage.getItem('jack4u_srpg_full')) document.getElementById('btn-load').classList.remove('hidden');
+    }, 280);
+  }
+}, 140);
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+</script>
+</body>
+</html>

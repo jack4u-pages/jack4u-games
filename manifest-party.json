@@ -1,0 +1,18 @@
+{
+  "id": "jack4u-party-games",
+  "name": "Jack4U Party: ONO & LODONG",
+  "short_name": "Jack4U Party",
+  "start_url": "./party.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#1e1b4b",
+  "icons": [
+    {
+      "src": "./icon-party.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
