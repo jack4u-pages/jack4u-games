@@ -1,20 +1,14 @@
 {
-  "id": "/jack4u-games/",
-  "name": "Jack4U Bros - Jack4U Games",
+  "id": "/games-eki/index.html",
+  "name": "Jack4U Bros",
   "short_name": "Jack4U Bros",
-  "description": "Game platformer klasik 2D bergaya retro 8-bit karya Eki Zakaria (<EZ/>).",
   "start_url": "./index.html",
-  "scope": "./",
+  "scope": "./index.html",
   "display": "standalone",
   "orientation": "landscape",
-  "background_color": "#090d16",
-  "theme_color": "#090d16",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
   "icons": [
-    {
-      "src": "icon-512.png",
-      "sizes": "1024x1024",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }

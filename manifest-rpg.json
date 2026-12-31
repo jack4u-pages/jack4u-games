@@ -1,19 +1,13 @@
 {
-  "id": "jack4u-pixel-rpg",
+  "id": "/games-eki/rpg.html",
   "name": "Jack4U Pixel RPG",
   "short_name": "Jack4U RPG",
   "start_url": "./rpg.html",
-  "scope": "./",
+  "scope": "./rpg.html",
   "display": "standalone",
-  "background_color": "#090d16",
-  "theme_color": "#0f172a",
-  "orientation": "landscape",
+  "background_color": "#291d12",
+  "theme_color": "#78350f",
   "icons": [
-    {
-      "src": "./icon-rpg-512.png",
-      "sizes": "1024x1024",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+    { "src": "./icon-rpg-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }

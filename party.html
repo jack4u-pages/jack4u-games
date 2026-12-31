@@ -6,8 +6,14 @@
 <title>Jack4U Party: ONO Cards &amp; LODONG HD</title>
 <link rel="manifest" href="manifest-party.json">
 <meta name="theme-color" content="#0b2239">
-<link rel="apple-touch-icon" href="icon-party.svg">
+<link rel="icon" type="image/png" href="icon-party-512.png">
+<link rel="apple-touch-icon" href="icon-party-512.png">
 <style>
+  html, body {
+  overscroll-behavior-y: none;
+  touch-action: manipulation;
+}
+
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
   body {
     background-color: #0b2239;
@@ -136,9 +142,31 @@
   .modal { position: fixed; inset: 0; background: rgba(6, 15, 30, 0.92); display: flex; justify-content: center; align-items: center; z-index: 50; padding: 16px; }
   .modal-card { background: #163a63; border: 3px solid #fbbf24; border-radius: 20px; padding: 22px; max-width: 380px; width: 100%; text-align: center; }
   .color-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    #loader {
+    position: fixed; inset: 0; background: radial-gradient(circle at center, #163a63, #071426);
+    color: #fde047; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    z-index: 100; transition: opacity 0.35s ease;
+  }
+  .l-box {
+    width: 260px; height: 16px; background: #0f172a; border: 3px solid #fbbf24;
+    border-radius: 999px; margin-top: 14px; padding: 2px; overflow: hidden;
+  }
+  #l-bar {
+    width: 0%; height: 100%; background: linear-gradient(90deg, #f59e0b, #fde047);
+    border-radius: 999px; transition: width 0.15s;
+  }
+
 </style>
 </head>
 <body>
+
+<div id="loader">
+  <div style="font-size:48px;">🃏🎲👑</div>
+  <h2 style="margin-top:8px; letter-spacing:1px;">JACK4U PARTY</h2>
+  <p style="font-size:12px; color:#bae6fd; margin-top:4px;">Menyiapkan kartu ONO &amp; papan LODONG...</p>
+  <div class="l-box"><div id="l-bar"></div></div>
+</div>
+
 
 <div class="navbar">
   <div class="brand">🎲 JACK4U PARTY • &lt;EZ/&gt;</div>
@@ -720,6 +748,19 @@ function drawHexBoardHD() {
   lctx.fillStyle = '#fff'; lctx.font = '900 38px sans-serif'; lctx.textAlign = 'center'; lctx.textBaseline = 'middle';
   lctx.fillText(diceVal || '🎲', CX, CY + 2);
 }
+
+let lp = 0;
+const liv = setInterval(() => {
+  lp += 25;
+  document.getElementById('l-bar').style.width = lp + '%';
+  if (lp >= 100) {
+    clearInterval(liv);
+    setTimeout(() => {
+      document.getElementById('loader').classList.add('hidden');
+    }, 280);
+  }
+}, 140);
+
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 </script>

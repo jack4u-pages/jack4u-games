@@ -6,8 +6,14 @@
 <title>Jack4U Pixel RPG — Open World Survival</title>
 <link rel="manifest" href="manifest-rpg.json">
 <meta name="theme-color" content="#78350f">
+<link rel="icon" type="image/png" href="icon-rpg-512.png">
 <link rel="apple-touch-icon" href="icon-rpg-512.png">
 <style>
+  html, body {
+  overscroll-behavior-y: none;
+  touch-action: manipulation;
+}
+
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
   body { background: #0c4a6e; color: #292524; font-family: 'Segoe UI', Tahoma, sans-serif; overflow: hidden; width: 100vw; height: 100vh; }
   canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
