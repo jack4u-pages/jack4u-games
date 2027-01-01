@@ -1,767 +1,1608 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Jack4U Party: ONO Cards &amp; LODONG HD</title>
-<link rel="manifest" href="manifest-party.json">
-<meta name="theme-color" content="#0b2239">
-<link rel="icon" type="image/png" href="icon-party-512.png">
-<link rel="apple-touch-icon" href="icon-party-512.png">
-<style>
-  html, body {
-  overscroll-behavior-y: none;
-  touch-action: manipulation;
-}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Jack4U Party — 1 2 3 4 Players</title>
+  <link rel="manifest" href="./manifest-party.json" />
+  <link rel="icon" href="./icon-party-512.png" />
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: #070b14; color: #fff; overflow: hidden; width: 100vw; height: 100vh; display: flex; justify-content: center; align-items: center; }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
-  body {
-    background-color: #0b2239;
-    background-image:
-      radial-gradient(circle at 50% 45%, rgba(29, 78, 137, 0.55) 0%, rgba(7, 20, 38, 0.96) 85%),
-      repeating-linear-gradient(45deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 24px, transparent 24px, transparent 48px),
-      repeating-linear-gradient(-45deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 24px, transparent 24px, transparent 48px);
-    color: #f8fafc; font-family: 'Segoe UI', system-ui, sans-serif;
-    min-height: 100vh; display: flex; flex-direction: column; align-items: center; overflow-x: hidden;
-  }
-  .hidden { display: none !important; }
+    #loader { position: fixed; inset: 0; background: radial-gradient(circle at center, #131c31, #050811); z-index: 999; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.4s ease, visibility 0.4s ease; }
+    #loader.hidden { opacity: 0; visibility: hidden; }
+    .loader-logo { font-size: 3rem; font-weight: 900; letter-spacing: 2px; background: linear-gradient(135deg, #fff 30%, #facc15 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: bounce 0.65s infinite alternate cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .bar-wrap { width: 250px; height: 14px; background: rgba(255,255,255,0.1); border-radius: 99px; border: 2px solid rgba(255,255,255,0.4); margin-top: 18px; overflow: hidden; }
+    #l-bar { width: 0%; height: 100%; background: linear-gradient(90deg, #f43f5e, #facc15, #10b981, #3b82f6); transition: width 0.12s ease; }
+    @keyframes bounce { from { transform: translateY(0) scale(1); } to { transform: translateY(-10px) scale(1.04); } }
 
-  .navbar {
-    width: 100%; padding: 10px 16px; background: linear-gradient(180deg, #163a63, #0d2542);
-    border-bottom: 2px solid #f59e0b; display: flex; justify-content: space-between; align-items: center; z-index: 30;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.6);
-  }
-  .brand { font-weight: 900; font-size: 16px; color: #fbbf24; text-shadow: 0 2px 0 #000; }
-  .pill-btn {
-    background: linear-gradient(180deg, #2563eb, #1d4ed8); border: 2px solid #93c5fd;
-    color: #fff; padding: 6px 13px; border-radius: 999px; font-weight: 900; font-size: 12px; cursor: pointer;
-    box-shadow: 0 3px 0 #1e3a8a;
-  }
-  .pill-btn:active { transform: translateY(2px); box-shadow: none; }
+    #menuBgCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 
-  .lobby { max-width: 540px; width: 100%; padding: 16px 14px; text-align: center; }
-  .hero-title { font-size: 28px; font-weight: 900; color: #fde047; text-shadow: 0 3px 0 #b45309, 0 6px 15px rgba(0,0,0,0.7); }
-  .store-card {
-    background: linear-gradient(180deg, rgba(23, 55, 94, 0.92), rgba(12, 31, 56, 0.96));
-    border: 3px solid #38bdf8; border-radius: 22px; padding: 16px; margin-top: 14px;
-    box-shadow: 0 12px 28px rgba(0,0,0,0.65), inset 0 2px 0 rgba(255,255,255,0.2);
-  }
-  .sec-tag { font-size: 10px; font-weight: 900; color: #7dd3fc; text-transform: uppercase; letter-spacing: 1px; margin-top: 10px; }
-  .mode-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 8px; }
-  .mode-grid.two { grid-template-columns: repeat(2, 1fr); }
-  .m-btn {
-    padding: 10px 6px; border-radius: 12px; border: 2px solid #93c5fd; font-weight: 900; font-size: 11px; color: #fff; cursor: pointer;
-    background: linear-gradient(180deg, #3b82f6, #1d4ed8); box-shadow: 0 4px 0 #1e3a8a;
-  }
-  .m-btn.pvp {
-    background: linear-gradient(180deg, #fbbf24, #d97706); border-color: #fef08a; color: #451a03;
-    box-shadow: 0 4px 0 #92400e;
-  }
-  .m-btn:active { transform: translateY(2px); box-shadow: none; }
+    .screen { position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 14px 16px; transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease; }
+    .screen.hidden { opacity: 0; pointer-events: none; transform: scale(0.94); }
 
-  /* KARTU ONO ULTRA-HD */
-  #ono-view { width: 100%; max-width: 820px; padding: 10px; display: flex; flex-direction: column; align-items: center; flex: 1; justify-content: space-between; }
-  .opponents { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; width: 100%; }
-  .opp-pill { background: rgba(15, 39, 68, 0.9); border: 2px solid #38bdf8; border-radius: 12px; padding: 6px 10px; font-size: 11px; text-align: center; }
-  .opp-pill.active { border-color: #fde047; background: #92400e; transform: scale(1.06); box-shadow: 0 0 15px #fbbf24; }
+    .top-bar { width: 100%; max-width: 880px; display: flex; justify-content: space-between; align-items: center; }
+    .title-badge { background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(12px); border: 2px solid rgba(255,255,255,0.3); padding: 8px 24px; border-radius: 99px; font-weight: 900; font-size: 1.25rem; box-shadow: 0 8px 24px rgba(0,0,0,0.45); letter-spacing: 1px; }
+    .title-badge span { color: #facc15; }
+    .icon-btn { background: rgba(30, 41, 59, 0.82); backdrop-filter: blur(10px); border: 2px solid rgba(255,255,255,0.38); color: #fff; width: 46px; height: 46px; border-radius: 16px; cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,0.4); transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1); display: flex; align-items: center; justify-content: center; }
+    .icon-btn:active { transform: scale(0.9); }
 
-  .table-ring {
-    width: 270px; height: 165px; border-radius: 85px; background: rgba(0, 0, 0, 0.28);
-    border: 3px solid rgba(56, 189, 248, 0.35); display: flex; align-items: center; justify-content: center; gap: 24px; margin: 10px 0;
-  }
-  .ono-card {
-    width: 78px; height: 116px; border-radius: 14px; border: 4.5px solid #ffffff;
-    position: relative; display: flex; justify-content: center; align-items: center;
-    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.7), inset 0 2px 4px rgba(255,255,255,0.45);
-    cursor: pointer; transition: transform 0.16s; overflow: hidden; flex-shrink: 0;
-  }
-  .ono-card:hover { transform: translateY(-14px) scale(1.06); z-index: 8; }
-  .ono-card.red { background: linear-gradient(145deg, #f43f5e, #be123c); }
-  .ono-card.blue { background: linear-gradient(145deg, #0ea5e9, #0369a1); }
-  .ono-card.green { background: linear-gradient(145deg, #22c55e, #15803d); }
-  .ono-card.yellow { background: linear-gradient(145deg, #facc15, #ca8a04); }
-  .ono-card.wild { background: linear-gradient(145deg, #1e293b, #090d16); }
+    .mode-wrap { text-align: center; background: rgba(15, 23, 42, 0.68); backdrop-filter: blur(14px); padding: 10px 18px; border-radius: 24px; border: 1.5px solid rgba(255,255,255,0.22); box-shadow: 0 12px 30px rgba(0,0,0,0.45); }
+    .mode-label { font-size: 0.74rem; font-weight: 800; color: #94a3b8; letter-spacing: 1px; margin-bottom: 8px; }
+    .player-selector { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .p-btn { padding: 8px 15px; border-radius: 14px; border: 2px solid rgba(255,255,255,0.4); font-weight: 900; font-size: 0.88rem; color: #fff; cursor: pointer; opacity: 0.55; transform: scale(0.96); transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .p-btn[data-p="1"] { background: linear-gradient(135deg, #f43f5e, #be123c); }
+    .p-btn[data-p="2"] { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+    .p-btn[data-p="3"] { background: linear-gradient(135deg, #facc15, #ca8a04); color: #0f172a; }
+    .p-btn[data-p="4"] { background: linear-gradient(135deg, #10b981, #047857); }
+    .p-btn.active { opacity: 1; transform: scale(1.06) translateY(-2px); border-color: #fff; box-shadow: 0 8px 20px rgba(255,255,255,0.2); }
 
-  .ono-oval {
-    width: 60px; height: 90px; background: #ffffff; border-radius: 50%;
-    transform: rotate(28deg); display: flex; justify-content: center; align-items: center;
-    box-shadow: inset 0 2px 6px rgba(0,0,0,0.2);
-  }
-  .ono-card.wild .ono-oval {
-    background: conic-gradient(from 30deg, #e11d48 0deg 90deg, #0284c7 90deg 180deg, #16a34a 180deg 270deg, #facc15 270deg 360deg);
-    border: 2.5px solid #fff;
-  }
-  .ono-center { transform: rotate(-28deg); display: flex; justify-content: center; align-items: center; }
-  .ono-num {
-    font-weight: 900; font-size: 36px; font-style: italic; line-height: 1;
-    -webkit-text-stroke: 1.8px #0f172a; text-shadow: 2px 2px 0 #0f172a;
-  }
-  .red .ono-num { color: #f43f5e; } .blue .ono-num { color: #0ea5e9; }
-  .green .ono-num { color: #22c55e; } .yellow .ono-num { color: #facc15; }
+    .game-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; width: 100%; max-width: 650px; }
+    .game-card { position: relative; border-radius: 26px; border: 2.5px solid rgba(255,255,255,0.65); padding: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 12px 28px rgba(0,0,0,0.5); transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1); overflow: hidden; }
+    .game-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,255,255,0.22) 0%, transparent 55%); pointer-events: none; }
+    .game-card:hover { transform: translateY(-5px) scale(1.02); }
+    .game-card:active { transform: scale(0.95); }
+    .card-ono { background: linear-gradient(145deg, #f43f5e, #881337); }
+    .card-lodong { background: linear-gradient(145deg, #3b82f6, #1e3a8a); }
+    .card-gapple { background: linear-gradient(145deg, #facc15, #854d0e); color: #0f172a; }
+    .card-fruit { background: linear-gradient(145deg, #10b981, #064e3b); }
+    .menu-thumb { width: 76px; height: 76px; margin-bottom: 4px; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.4)); }
+    .g-name { font-size: 1.28rem; font-weight: 900; letter-spacing: 0.6px; }
+    .g-sub { font-size: 0.76rem; font-weight: 700; opacity: 0.9; }
 
-  .c-tl, .c-br { position: absolute; font-size: 12px; font-weight: 900; font-style: italic; color: #fff; text-shadow: 1.5px 1.5px 0 #000; }
-  .c-tl { top: 4px; left: 6px; } .c-br { bottom: 4px; right: 6px; transform: rotate(180deg); }
+    .bottom-bar { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .cup-btn { background: linear-gradient(135deg, #fde047, #f59e0b); border: 2.5px solid #fff; color: #0f172a; padding: 12px 30px; border-radius: 99px; font-size: 1.05rem; font-weight: 900; cursor: pointer; box-shadow: 0 8px 24px rgba(245, 158, 11, 0.4); transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .cup-btn:active { transform: scale(0.95); }
+    .creator-tag { font-size: 0.74rem; font-weight: 800; letter-spacing: 0.8px; color: #cbd5e1; background: rgba(15,23,42,0.72); padding: 4px 14px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.2); }
 
-  .ono-card.deck-back { background: linear-gradient(145deg, #1e293b, #090d16); }
-  .ono-card.deck-back .ono-oval { background: #e11d48; }
-  .ono-card.deck-back .ono-num { color: #facc15; font-size: 21px; }
+    #game-screen { padding: 0; background: #050811; }
+    #gameCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    .hud-overlay { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(10px); border: 2px solid rgba(255,255,255,0.35); padding: 4px 14px; border-radius: 99px; z-index: 20; box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
+    .score-pill { font-weight: 900; font-size: 0.8rem; padding: 2px 9px; border-radius: 99px; border: 1.5px solid rgba(255,255,255,0.7); white-space: nowrap; }
 
-  .hand-fan { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; padding: 6px; max-width: 100%; }
-  .btn-ono-shout {
-    background: linear-gradient(180deg, #ef4444, #b91c1c); color: #fff; border: 2px solid #fef08a;
-    padding: 8px 18px; border-radius: 999px; font-weight: 900; font-size: 13px; cursor: pointer;
-    box-shadow: 0 4px 0 #7f1d1d;
-  }
-
-  /* LODONG HD */
-  #lodong-view { width: 100%; max-width: 680px; padding: 8px; display: flex; flex-direction: column; align-items: center; }
-  .profiles-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; max-width: 480px; margin: 4px 0; }
-  .profiles-row.two-col { grid-template-columns: repeat(2, 1fr); }
-  .p-card {
-    background: linear-gradient(180deg, #1e4976, #0f294a); border: 2px solid #38bdf8;
-    border-radius: 10px; padding: 5px 8px; display: flex; align-items: center; gap: 6px; font-size: 11px;
-    box-shadow: 0 3px 8px rgba(0,0,0,0.5); transition: 0.2s;
-  }
-  .p-card.active { border-color: #fde047; background: linear-gradient(180deg, #b45309, #78350f); transform: scale(1.04); box-shadow: 0 0 12px #fbbf24; }
-  .p-card.inactive { opacity: 0.35; }
-  .p-ava { width: 28px; height: 28px; border-radius: 6px; display: flex; justify-content: center; align-items: center; font-size: 16px; border: 1.5px solid #fff; flex-shrink: 0; }
-
-  canvas#ludoCanvas { width: 100%; max-width: 430px; aspect-ratio: 1 / 1; cursor: pointer; filter: drop-shadow(0 12px 24px rgba(0,0,0,0.75)); }
-  .dice-bar {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    background: linear-gradient(180deg, #163a63, #0d2542); border: 2px solid #fbbf24;
-    padding: 8px 14px; border-radius: 16px; margin-top: 6px; width: 100%; max-width: 480px;
-  }
-  .dice-cube {
-    width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(145deg, #fbbf24, #d97706);
-    border: 2px solid #fff; color: #fff; font-size: 26px; font-weight: 900; text-shadow: 0 2px 0 #78350f;
-    display: flex; justify-content: center; align-items: center; transition: transform 0.2s;
-  }
-  .dice-cube.spin { transform: rotate(180deg) scale(1.12); }
-
-  .modal { position: fixed; inset: 0; background: rgba(6, 15, 30, 0.92); display: flex; justify-content: center; align-items: center; z-index: 50; padding: 16px; }
-  .modal-card { background: #163a63; border: 3px solid #fbbf24; border-radius: 20px; padding: 22px; max-width: 380px; width: 100%; text-align: center; }
-  .color-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
-    #loader {
-    position: fixed; inset: 0; background: radial-gradient(circle at center, #163a63, #071426);
-    color: #fde047; display: flex; flex-direction: column; justify-content: center; align-items: center;
-    z-index: 100; transition: opacity 0.35s ease;
-  }
-  .l-box {
-    width: 260px; height: 16px; background: #0f172a; border: 3px solid #fbbf24;
-    border-radius: 999px; margin-top: 14px; padding: 2px; overflow: hidden;
-  }
-  #l-bar {
-    width: 0%; height: 100%; background: linear-gradient(90deg, #f59e0b, #fde047);
-    border-radius: 999px; transition: width 0.15s;
-  }
-
-</style>
+    #result-modal { position: fixed; inset: 0; background: rgba(5, 8, 17, 0.82); backdrop-filter: blur(8px); z-index: 50; display: flex; justify-content: center; align-items: center; }
+    #result-modal.hidden { display: none; }
+    .modal-box { background: rgba(30, 41, 59, 0.92); border: 2.5px solid rgba(255,255,255,0.5); border-radius: 28px; padding: 24px; width: 90%; max-width: 410px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.7); animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    @keyframes popIn { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .podium-list { margin: 16px 0; display: flex; flex-direction: column; gap: 8px; }
+    .podium-row { display: flex; justify-content: space-between; padding: 10px 14px; border-radius: 14px; font-weight: 900; border: 1.5px solid rgba(255,255,255,0.6); }
+  </style>
 </head>
 <body>
 
-<div id="loader">
-  <div style="font-size:48px;">🃏🎲👑</div>
-  <h2 style="margin-top:8px; letter-spacing:1px;">JACK4U PARTY</h2>
-  <p style="font-size:12px; color:#bae6fd; margin-top:4px;">Menyiapkan kartu ONO &amp; papan LODONG...</p>
-  <div class="l-box"><div id="l-bar"></div></div>
-</div>
-
-
-<div class="navbar">
-  <div class="brand">🎲 JACK4U PARTY • &lt;EZ/&gt;</div>
-  <div style="display:flex; gap:8px;">
-    <button class="pill-btn" onclick="backToLobby()">🏠 LOBBY</button>
-    <button class="pill-btn" onclick="toggleSnd()" id="snd-btn">🔊 MUSIK</button>
-  </div>
-</div>
-
-<!-- LOBBY UTAMA -->
-<div id="lobby-view" class="lobby">
-  <h1 class="hero-title">JACK4U PARTY GAMES</h1>
-  <p style="font-size:12px; color:#bae6fd; margin-top:4px;">Grafis Ultra-HD • Mode Papan Kotak (2–4P) &amp; Segi Enam (6P)</p>
-
-  <div class="store-card">
-    <div style="font-size:34px;">🃏🔥</div>
-    <h2 style="font-size:20px; color:#fde047;">ONO CARDS HD</h2>
-    <p style="font-size:11px; color:#cbd5e1; margin-top:3px;">Kartu klasik tajam vektor! Garis bawah 6/9, kartu +2/+4 bertingkat, dan Wild Oval.</p>
-    <div class="mode-grid">
-      <button class="m-btn" onclick="startOno(2, true)">👤 vs 1🤖 (2P)</button>
-      <button class="m-btn" onclick="startOno(4, true)">👤 vs 3🤖 (4P)</button>
-      <button class="m-btn" onclick="startOno(6, true)">👤 vs 5🤖 (6P)</button>
-      <button class="m-btn pvp" onclick="startOno(2, false)">👥 2 Teman</button>
-      <button class="m-btn pvp" onclick="startOno(4, false)">👨‍👩‍👧‍👦 4 Teman</button>
-      <button class="m-btn pvp" onclick="startOno(6, false)">🎉 6 Teman</button>
-    </div>
+  <div id="loader">
+    <div class="loader-logo">JACK4U PARTY</div>
+    <div class="bar-wrap"><div id="l-bar"></div></div>
   </div>
 
-  <div class="store-card">
-    <div style="font-size:34px;">🎲👑</div>
-    <h2 style="font-size:20px; color:#4ade80;">LODONG HD</h2>
-    <div class="sec-tag">🟦 Papan Kotak Klasik (2 &amp; 4 Pemain)</div>
-    <div class="mode-grid two">
-      <button class="m-btn" onclick="startLodong('sq', 2, true)">👤 vs 1🤖 (2P Kotak)</button>
-      <button class="m-btn pvp" onclick="startLodong('sq', 2, false)">👥 2 Teman (Kotak)</button>
-      <button class="m-btn" onclick="startLodong('sq', 4, true)">👤 vs 3🤖 (4P Kotak)</button>
-      <button class="m-btn pvp" onclick="startLodong('sq', 4, false)">👨‍👩‍👧‍👦 4 Teman (Kotak)</button>
-    </div>
-    <div class="sec-tag">⬡ Papan Segi Enam (6 Pemain)</div>
-    <div class="mode-grid two">
-      <button class="m-btn" onclick="startLodong('hex', 6, true)">👤 vs 5🤖 (6P Hexagon)</button>
-      <button class="m-btn pvp" onclick="startLodong('hex', 6, false)">🎉 6 Teman (Hexagon)</button>
-    </div>
-  </div>
-</div>
+  <canvas id="menuBgCanvas"></canvas>
 
-<!-- ONO CARDS VIEW -->
-<div id="ono-view" class="hidden">
-  <div class="opponents" id="ono-opps"></div>
-  <div style="text-align:center;">
-    <div id="ono-status" style="font-size:15px; font-weight:900; color:#fbbf24;">Giliran Pemain 1</div>
-    <div class="table-ring">
-      <div class="ono-card deck-back" onclick="onoDraw()">
-        <div class="ono-oval"><div class="ono-center"><span class="ono-num">ONO</span></div></div>
+  <div id="menu-screen" class="screen">
+    <div class="top-bar">
+      <button class="icon-btn" onclick="location.href='./index.html'" title="Kembali">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9 20v-6h6v6"/></svg>
+      </button>
+      <div class="title-badge">JACK4U <span>PARTY</span></div>
+      <button class="icon-btn" id="mute-btn" onclick="toggleAudio()" title="Audio">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+      </button>
+    </div>
+
+    <div class="mode-wrap">
+      <div class="mode-label">MODE BERMAIN (SLOT KOSONG DIISI COM)</div>
+      <div class="player-selector">
+        <button class="p-btn active" data-p="1" onclick="setPlayers(1)">SOLO (vs 3 COM)</button>
+        <button class="p-btn" data-p="2" onclick="setPlayers(2)">2 PLAYER</button>
+        <button class="p-btn" data-p="3" onclick="setPlayers(3)">3 PLAYER</button>
+        <button class="p-btn" data-p="4" onclick="setPlayers(4)">4 PLAYER</button>
       </div>
-      <div id="ono-top-card" class="ono-card red"></div>
     </div>
-    <div id="ono-color-badge" style="font-size:12px; font-weight:800; color:#e2e8f0;">Warna Aktif: MERAH</div>
-  </div>
-  <div style="width:100%; text-align:center;">
-    <div style="display:flex; gap:10px; justify-content:center; align-items:center; margin-bottom:6px;">
-      <button class="btn-ono-shout" onclick="callOno()">📢 TERIAK ONO!</button>
-      <span id="ono-hand-label" style="font-size:12px; font-weight:800; color:#cbd5e1;">Kartu Pemain 1:</span>
-    </div>
-    <div class="hand-fan" id="ono-hand"></div>
-  </div>
-</div>
 
-<!-- LODONG HD VIEW -->
-<div id="lodong-view" class="hidden">
-  <div class="profiles-row" id="prof-top"></div>
-  <div id="ludo-turn-banner" style="font-size:14px; font-weight:900; color:#fde047; margin:2px 0;">Giliran: MERAH</div>
-  <canvas id="ludoCanvas" width="920" height="920"></canvas>
-  <div class="profiles-row" id="prof-bot"></div>
-  <div class="dice-bar">
-    <div style="text-align:left;">
-      <div style="font-size:10px; color:#93c5fd;">Status Pertandingan</div>
-      <div style="font-size:12px; font-weight:800;" id="ludo-log">Klik Kocok Dadu atau Dadu Tengah!</div>
+    <div class="game-grid">
+      <div class="game-card card-ono" onclick="startSingleGame('ono')">
+        <canvas id="thumb-ono" class="menu-thumb" width="120" height="120"></canvas>
+        <div class="g-name">ONO</div>
+        <div class="g-sub">Kartu Warna & Aksi</div>
+      </div>
+      <div class="game-card card-lodong" onclick="startSingleGame('lodong')">
+        <canvas id="thumb-lodong" class="menu-thumb" width="120" height="120"></canvas>
+        <div class="g-name">LODONG</div>
+        <div class="g-sub">Papan Ludo & Dadu</div>
+      </div>
+      <div class="game-card card-gapple" onclick="startSingleGame('gapple')">
+        <canvas id="thumb-gapple" class="menu-thumb" width="120" height="120"></canvas>
+        <div class="g-name">GAPPLE</div>
+        <div class="g-sub">Susun Batu Domino</div>
+      </div>
+      <div class="game-card card-fruit" onclick="startSingleGame('fruit')">
+        <canvas id="thumb-fruit" class="menu-thumb" width="120" height="120"></canvas>
+        <div class="g-name">FRUIT SLASH</div>
+        <div class="g-sub">Tebas Buah Segar</div>
+      </div>
     </div>
-    <div style="display:flex; align-items:center; gap:8px;">
-      <div class="dice-cube" id="dice-val">🎲</div>
-      <button class="m-btn pvp" id="btn-roll" onclick="rollLodong()">KOCOK</button>
-    </div>
-  </div>
-</div>
 
-<div id="pass-modal" class="modal hidden">
-  <div class="modal-card">
-    <div style="font-size:42px;">🙈📱</div>
-    <h3 id="pass-title" style="color:#fbbf24; margin:8px 0;">Berikan Layar ke Pemain 2</h3>
-    <p style="font-size:13px; color:#cbd5e1; margin-bottom:16px;">Pastikan pemain lain tidak mengintip kartu di tanganmu!</p>
-    <button class="m-btn pvp" style="width:100%;" onclick="confirmPass()">SAYA SIAP MAIN</button>
-  </div>
-</div>
-
-<div id="color-modal" class="modal hidden">
-  <div class="modal-card">
-    <h3 style="color:#fbbf24;">Pilih Warna Kartu Wild</h3>
-    <div class="color-grid">
-      <button class="m-btn" style="background:#e11d48;" onclick="pickWildColor('red')">MERAH</button>
-      <button class="m-btn" style="background:#0284c7;" onclick="pickWildColor('blue')">BIRU</button>
-      <button class="m-btn" style="background:#16a34a;" onclick="pickWildColor('green')">HIJAU</button>
-      <button class="m-btn" style="background:#eab308; color:#111;" onclick="pickWildColor('yellow')">KUNING</button>
+    <div class="bottom-bar">
+      <button class="cup-btn" onclick="startTournament()">🏆 TURNAMEN PIALA (4 GAME)</button>
+      <div class="creator-tag">by zakariaalmanjaty &copy; 2027</div>
     </div>
   </div>
-</div>
+
+  <!-- Arena Game -->
+  <div id="game-screen" class="screen hidden">
+    <div class="hud-overlay">
+      <button class="icon-btn" style="width:34px;height:34px;" onclick="backToMenu()" title="Menu">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+      </button>
+      <div id="hud-scores" style="display:flex;gap:5px;"></div>
+      <div id="hud-game-title" style="font-weight:900;color:#facc15;font-size:0.86rem;">ONO</div>
+    </div>
+    <canvas id="gameCanvas"></canvas>
+  </div>
+
+  <!-- Modal Pemenang -->
+  <div id="result-modal" class="hidden">
+    <div class="modal-box">
+      <h2 id="res-title" style="font-size:1.55rem;font-weight:900;color:#facc15;">🏆 RONDE SELESAI!</h2>
+      <div id="res-list" class="podium-list"></div>
+      <button class="cup-btn" id="res-next-btn" onclick="handleNextStep()">LANJUT</button>
+    </div>
+  </div>
+
 <script>
-const AudioCtx = window.AudioContext || window.webkitAudioContext;
-let ac = null, snd = true, beat = 0;
+/* ================= 0. BACKGROUND MENU & IKON SVG AUDIO ================= */
+const SVG_VOL_ON  = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+const SVG_VOL_OFF = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
 
-function playNote(freq, dur, type = 'triangle', vol = 0.08) {
-  if (!snd) return;
-  if (!ac) ac = new AudioCtx();
-  if (ac.state === 'suspended') ac.resume();
-  const o = ac.createOscillator(), g = ac.createGain();
-  o.type = type; o.frequency.setValueAtTime(freq, ac.currentTime);
-  g.gain.setValueAtTime(vol, ac.currentTime);
-  g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
-  o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + dur);
+function drawMenuBackground() {
+  const mc = document.getElementById('menuBgCanvas');
+  const mx = mc.getContext('2d');
+  const mw = mc.width = window.innerWidth;
+  const mh = mc.height = window.innerHeight;
+
+  const bg = mx.createLinearGradient(0, 0, mw, mh);
+  bg.addColorStop(0, '#1e1b4b'); bg.addColorStop(0.35, '#0f172a');
+  bg.addColorStop(0.7, '#172554'); bg.addColorStop(1, '#064e3b');
+  mx.fillStyle = bg; mx.fillRect(0, 0, mw, mh);
+
+  const glows = new Array(
+    new Array(mw * 0.18, mh * 0.25, 240, 'rgba(244,63,94,0.22)'),
+    new Array(mw * 0.82, mh * 0.25, 240, 'rgba(59,130,246,0.22)'),
+    new Array(mw * 0.22, mh * 0.8,  240, 'rgba(250,204,21,0.18)'),
+    new Array(mw * 0.8,  mh * 0.8,  240, 'rgba(16,185,129,0.22)')
+  );
+  for (let i = 0; i < glows.length; i++) {
+    const rg = mx.createRadialGradient(glows[i][0], glows[i][1], 10, glows[i][0], glows[i][1], glows[i][2]);
+    rg.addColorStop(0, glows[i][3]); rg.addColorStop(1, 'transparent');
+    mx.fillStyle = rg; mx.fillRect(0, 0, mw, mh);
+  }
+
+  mx.save(); mx.globalAlpha = 0.12; mx.strokeStyle = '#ffffff'; mx.lineWidth = 3;
+  mx.save(); mx.translate(mw * 0.12, mh * 0.32); mx.rotate(-0.25);
+  mx.beginPath(); mx.roundRect(-36, -52, 72, 104, 12); mx.stroke();
+  mx.beginPath(); mx.ellipse(0, 0, 22, 34, 0.3, 0, Math.PI * 2); mx.stroke();
+  mx.restore();
+
+  mx.save(); mx.translate(mw * 0.88, mh * 0.3); mx.rotate(0.22);
+  mx.beginPath(); mx.roundRect(-42, -42, 84, 84, 16); mx.stroke();
+  mx.fillStyle = '#fff';
+  mx.beginPath(); mx.arc(-18, -18, 6, 0, Math.PI*2); mx.arc(18, 18, 6, 0, Math.PI*2); mx.arc(0, 0, 6, 0, Math.PI*2); mx.fill();
+  mx.restore();
+
+  mx.save(); mx.translate(mw * 0.14, mh * 0.74); mx.rotate(0.28);
+  mx.beginPath(); mx.roundRect(-32, -62, 64, 124, 12); mx.stroke();
+  mx.beginPath(); mx.moveTo(-24, 0); mx.lineTo(24, 0); mx.stroke();
+  mx.restore();
+
+  mx.save(); mx.translate(mw * 0.86, mh * 0.74); mx.rotate(-0.22);
+  mx.beginPath(); mx.arc(0, -10, 56, 0.1 * Math.PI, 0.9 * Math.PI); mx.closePath(); mx.stroke();
+  mx.restore();
+  mx.restore();
+}
+window.addEventListener('resize', drawMenuBackground);
+drawMenuBackground();
+
+(function drawMenuThumbs() {
+  const c1 = document.getElementById('thumb-ono').getContext('2d');
+  c1.save(); c1.translate(60, 60); c1.rotate(-0.18);
+  c1.fillStyle = '#fff'; c1.beginPath(); c1.roundRect(-30, -42, 60, 84, 10); c1.fill();
+  c1.fillStyle = '#f43f5e'; c1.beginPath(); c1.roundRect(-25, -37, 50, 74, 8); c1.fill();
+  c1.fillStyle = '#fff'; c1.beginPath(); c1.ellipse(0, 0, 18, 28, 0.3, 0, Math.PI * 2); c1.fill();
+  c1.fillStyle = '#f43f5e'; c1.font = '900 32px sans-serif'; c1.textAlign = 'center'; c1.textBaseline = 'middle';
+  c1.fillText('4', 0, 2); c1.restore();
+
+  const c2 = document.getElementById('thumb-lodong').getContext('2d');
+  c2.save(); c2.translate(60, 60); c2.rotate(0.15);
+  c2.fillStyle = '#fff'; c2.beginPath(); c2.roundRect(-34, -34, 68, 68, 14); c2.fill();
+  c2.fillStyle = '#ef4444';
+  const d6 = new Array(new Array(-16,-18), new Array(16,-18), new Array(-16,0), new Array(16,0), new Array(-16,18), new Array(16,18));
+  for (let i = 0; i < d6.length; i++) { c2.beginPath(); c2.arc(d6[i][0], d6[i][1], 6, 0, Math.PI * 2); c2.fill(); }
+  c2.restore();
+
+  const c3 = document.getElementById('thumb-gapple').getContext('2d');
+  c3.save(); c3.translate(60, 60); c3.rotate(0.2);
+  c3.fillStyle = '#fff'; c3.beginPath(); c3.roundRect(-26, -42, 52, 84, 10); c3.fill();
+  c3.strokeStyle = '#94a3b8'; c3.lineWidth = 3; c3.beginPath(); c3.moveTo(-18, 0); c3.lineTo(18, 0); c3.stroke();
+  c3.fillStyle = '#0f172a';
+  const dom = new Array(new Array(-11,-26), new Array(0,-19), new Array(11,-12), new Array(-11,14), new Array(11,14), new Array(-11,28), new Array(11,28));
+  for (let i = 0; i < dom.length; i++) { c3.beginPath(); c3.arc(dom[i][0], dom[i][1], 4.5, 0, Math.PI * 2); c3.fill(); }
+  c3.restore();
+
+  const c4 = document.getElementById('thumb-fruit').getContext('2d');
+  c4.save(); c4.translate(60, 56); c4.rotate(-0.18);
+  c4.fillStyle = '#14532d'; c4.beginPath(); c4.arc(0, -6, 40, 0.1 * Math.PI, 0.9 * Math.PI); c4.closePath(); c4.fill();
+  c4.fillStyle = '#bbf7d0'; c4.beginPath(); c4.arc(0, -6, 35, 0.12 * Math.PI, 0.88 * Math.PI); c4.closePath(); c4.fill();
+  c4.fillStyle = '#f43f5e'; c4.beginPath(); c4.arc(0, -6, 30, 0.14 * Math.PI, 0.86 * Math.PI); c4.closePath(); c4.fill();
+  c4.fillStyle = '#0f172a';
+  c4.beginPath(); c4.arc(-10, 8, 2.5, 0, Math.PI*2); c4.arc(0, 12, 2.5, 0, Math.PI*2); c4.arc(10, 8, 2.5, 0, Math.PI*2); c4.fill();
+  c4.strokeStyle = '#fff'; c4.lineWidth = 5; c4.lineCap = 'round';
+  c4.beginPath(); c4.moveTo(-40, 18); c4.lineTo(40, -18); c4.stroke();
+  c4.restore();
+})();
+
+/* ================= 1. MESIN 5 MUSIK BGM TEMATIK & SFX ================= */
+const AudioEngine = (() => {
+  let ctx = null, muted = false, bgmTimer = null, step = 0, currentTrack = 'menu';
+  const tracks = {
+    menu:   { tempo: 210, wave: 'triangle', notes: new Array(523.25,659.25,783.99,659.25, 587.33,698.46,880.00,698.46, 523.25,659.25,783.99,1046.5, 880.00,783.99,659.25,587.33) },
+    ono:    { tempo: 185, wave: 'square',   notes: new Array(329.63,392.00,493.88,587.33, 493.88,392.00,329.63,293.66, 349.23,440.00,523.25,659.25, 523.25,440.00,392.00,329.63) },
+    lodong: { tempo: 230, wave: 'triangle', notes: new Array(392.00,493.88,587.33,783.99, 659.25,587.33,493.88,587.33, 440.00,523.25,659.25,880.00, 783.99,659.25,587.33,493.88) },
+    gapple: { tempo: 250, wave: 'sine',     notes: new Array(261.63,329.63,392.00,466.16, 440.00,392.00,329.63,293.66, 293.66,349.23,440.00,523.25, 493.88,392.00,329.63,261.63) },
+    fruit:  { tempo: 155, wave: 'sawtooth', notes: new Array(440.00,523.25,659.25,880.00, 783.99,659.25,523.25,659.25, 493.88,587.33,739.99,987.77, 880.00,739.99,587.33,493.88) }
+  };
+  function init() {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+  }
+  function tone(freq, type = 'triangle', dur = 0.12, vol = 0.14, slide = null) {
+    if (muted) return; init();
+    const now = ctx.currentTime, osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = type; osc.frequency.setValueAtTime(freq, now);
+    if (slide) osc.frequency.exponentialRampToValueAtTime(slide, now + dur);
+    g.gain.setValueAtTime(vol, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(g); g.connect(ctx.destination); osc.start(now); osc.stop(now + dur);
+  }
+  return {
+    playBGM(trackName = 'menu') {
+      currentTrack = trackName; clearInterval(bgmTimer); bgmTimer = null;
+      if (muted) return; init();
+      const tr = tracks[trackName] || tracks.menu;
+      bgmTimer = setInterval(() => {
+        if (muted) return;
+        const n = tr.notes[step % tr.notes.length];
+        tone(n, tr.wave, 0.14, 0.032);
+        if (step % 2 === 0) tone(n * 0.5, 'sine', 0.16, 0.035);
+        step++;
+      }, tr.tempo);
+    },
+    stopBGM() { clearInterval(bgmTimer); bgmTimer = null; },
+    toggle() { muted = !muted; muted ? this.stopBGM() : this.playBGM(currentTrack); return muted; },
+    pop: () => tone(480, 'sine', 0.09, 0.18, 780),
+    hop: () => tone(380, 'sine', 0.07, 0.16, 650),
+    whoosh: () => tone(340, 'triangle', 0.14, 0.15, 130),
+    slam: () => tone(150, 'square', 0.12, 0.18, 60),
+    slash: () => tone(940, 'sawtooth', 0.08, 0.14, 220),
+    dice: () => tone(550 + Math.random() * 350, 'square', 0.05, 0.1),
+    win: () => {
+      const notes = new Array(523.25, 659.25, 783.99, 1046.5);
+      for (let i = 0; i < notes.length; i++) setTimeout(() => tone(notes[i], 'triangle', 0.25, 0.2), i * 110);
+    }
+  };
+})();
+
+/* ================= 2. CORE STATE & PENAMAAN JACK4U / COM ================= */
+const P_COLORS = new Array('#f43f5e', '#3b82f6', '#eab308', '#10b981');
+const P_DARK   = new Array('#9f1239', '#1e40af', '#854d0e', '#065f46');
+let humanCount = 1;
+let tournamentMode = false;
+let tournamentQueue = new Array();
+let cupScores = new Array(0, 0, 0, 0);
+let currentGame = null;
+let animId = null;
+
+function getPlayerName(idx) {
+  if (idx === 0) return 'JACK4U';
+  return idx < humanCount ? `P${idx + 1}` : `COM ${idx + 1}`;
 }
 
-setInterval(() => {
-  if (!snd) return;
-  const lead = new Array(523.25, 0, 659.25, 783.99, 659.25, 0, 587.33, 698.46, 880.00, 783.99, 659.25, 587.33, 523.25, 0, 783.99, 1046.50);
-  const bass = new Array(130.81, 130.81, 164.81, 164.81, 146.83, 146.83, 174.61, 196.00);
-  const bNote = bass[beat % bass.length];
-  const lNote = lead[beat % lead.length];
-  if (bNote > 0) playNote(bNote, 0.22, 'triangle', 0.045);
-  if (lNote > 0) playNote(lNote, 0.18, 'sine', 0.035);
-  beat++;
-}, 260);
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+let W = 0, H = 0, shakeTime = 0, shakeMag = 0;
+let particles = new Array(), floatingTexts = new Array();
 
-function toggleSnd() { snd = !snd; document.getElementById('snd-btn').innerText = snd ? '🔊 MUSIK' : '🔇 OFF'; }
-function backToLobby() {
-  document.getElementById('lobby-view').classList.remove('hidden');
-  document.getElementById('ono-view').classList.add('hidden');
-  document.getElementById('lodong-view').classList.add('hidden');
+function resizeCanvas() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
 }
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
 
-let onoDeck = new Array(), onoPlayers = new Array(), onoTurn = 0, onoDir = 1, onoTop = null, onoColor = 'red', onoCalled = false, pendingWildIdx = -1;
-const COLORS = new Array('red', 'blue', 'green', 'yellow');
-const COL_NAMES = { red: 'MERAH', blue: 'BIRU', green: 'HIJAU', yellow: 'KUNING' };
-const HEX_CARD_COL = { red: '#f43f5e', blue: '#0ea5e9', green: '#22c55e', yellow: '#facc15', wild: '#1e293b' };
+function triggerShake(mag = 8, dur = 0.2) { shakeMag = mag; shakeTime = dur; }
 
-function buildOnoDeck() {
-  const d = new Array();
-  COLORS.forEach(c => {
-    d.push({ c, v: '0' });
-    for (let i = 1; i <= 9; i++) { d.push({ c, v: String(i) }); d.push({ c, v: String(i) }); }
-    new Array('SKIP', 'REV', '+2').forEach(sp => { d.push({ c, v: sp }); d.push({ c, v: sp }); });
-  });
-  for (let i = 0; i < 4; i++) { d.push({ c: 'wild', v: 'WILD' }); d.push({ c: 'wild', v: '+4' }); }
-  return d.sort(() => Math.random() - 0.5);
-}
-
-function startOno(count, vsBot) {
-  playNote(587, 0.14);
-  onoDeck = buildOnoDeck(); onoPlayers = new Array();
+function spawnParticles(x, y, color, count = 16, speed = 220) {
   for (let i = 0; i < count; i++) {
-    const isBot = vsBot && i > 0;
-    const hand = new Array();
-    for (let k = 0; k < 7; k++) hand.push(onoDeck.pop());
-    onoPlayers.push({ name: isBot ? `Bot ${i}` : `Pemain ${i + 1}`, bot: isBot, hand });
-  }
-  onoTop = onoDeck.pop();
-  while (onoTop.c === 'wild') { onoDeck.unshift(onoTop); onoTop = onoDeck.pop(); }
-  onoColor = onoTop.c; onoTurn = 0; onoDir = 1; onoCalled = false;
-  document.getElementById('lobby-view').classList.add('hidden');
-  document.getElementById('ono-view').classList.remove('hidden');
-  renderOno();
-}
-
-function callOno() { onoCalled = true; playNote(880, 0.18); document.getElementById('ono-status').innerText = `📢 ${onoPlayers[onoTurn].name} TERIAK ONO!`; }
-
-function makeOnoCardHTML(card) {
-  const fill = HEX_CARD_COL[card.c] || '#111';
-  const cornerTxt = card.v === 'SKIP' ? '⊘' : card.v === 'REV' ? '⇄' : card.v === 'WILD' ? 'W' : card.v;
-  let centerGraphic = '';
-
-  if (card.v === '+2') {
-    centerGraphic = `<svg width="42" height="46" viewBox="0 0 42 46"><rect x="6" y="12" width="18" height="26" rx="4" fill="${fill}" stroke="#0f172a" stroke-width="2.5"/><rect x="18" y="6" width="18" height="26" rx="4" fill="${fill}" stroke="#0f172a" stroke-width="2.5"/></svg>`;
-  } else if (card.v === '+4') {
-    centerGraphic = `<svg width="46" height="48" viewBox="0 0 46 48"><rect x="4" y="16" width="14" height="22" rx="3" fill="#22c55e" stroke="#0f172a" stroke-width="2"/><rect x="14" y="6" width="14" height="22" rx="3" fill="#0ea5e9" stroke="#0f172a" stroke-width="2"/><rect x="16" y="20" width="14" height="22" rx="3" fill="#facc15" stroke="#0f172a" stroke-width="2"/><rect x="26" y="10" width="14" height="22" rx="3" fill="#f43f5e" stroke="#0f172a" stroke-width="2"/></svg>`;
-  } else if (card.v === 'SKIP') {
-    centerGraphic = `<svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="none" stroke="${fill}" stroke-width="6"/><line x1="10" y1="30" x2="30" y2="10" stroke="${fill}" stroke-width="6"/><circle cx="20" cy="20" r="16" fill="none" stroke="#0f172a" stroke-width="2"/></svg>`;
-  } else if (card.v === 'REV') {
-    centerGraphic = `<svg width="42" height="42" viewBox="0 0 42 42"><path d="M10 16 H28 L23 10 M32 26 H14 L19 32" fill="none" stroke="${fill}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-  } else if (card.v === 'WILD') {
-    centerGraphic = `<span class="ono-num" style="color:#fff; font-size:17px;">WILD</span>`;
-  } else {
-    const label = (card.v === '6' || card.v === '9') ? `<u style="text-decoration-thickness:3.5px;">${card.v}</u>` : card.v;
-    centerGraphic = `<span class="ono-num">${label}</span>`;
-  }
-
-  return `<span class="c-tl">${cornerTxt}</span><div class="ono-oval"><div class="ono-center">${centerGraphic}</div></div><span class="c-br">${cornerTxt}</span>`;
-}
-
-function renderOno() {
-  const oppsEl = document.getElementById('ono-opps'); oppsEl.innerHTML = '';
-  onoPlayers.forEach((p, idx) => {
-    const div = document.createElement('div');
-    div.className = 'opp-pill' + (idx === onoTurn ? ' active' : '');
-    div.innerHTML = `<b>${p.name}</b><br>🃏 ${p.hand.length}`;
-    oppsEl.appendChild(div);
-  });
-
-  const topEl = document.getElementById('ono-top-card');
-  topEl.className = 'ono-card ' + (onoTop.c === 'wild' ? onoColor : onoTop.c);
-  topEl.innerHTML = makeOnoCardHTML(onoTop);
-  document.getElementById('ono-color-badge').innerText = 'Warna Aktif: ' + COL_NAMES[onoColor];
-
-  const curP = onoPlayers[onoTurn];
-  document.getElementById('ono-status').innerText = `Giliran: ${curP.name}`;
-  document.getElementById('ono-hand-label').innerText = curP.bot ? `${curP.name} sedang memilih kartu...` : `Kartu ${curP.name}:`;
-
-  const handEl = document.getElementById('ono-hand'); handEl.innerHTML = '';
-  if (!curP.bot) {
-    curP.hand.forEach((card, i) => {
-      const cDiv = document.createElement('div');
-      cDiv.className = 'ono-card ' + card.c;
-      cDiv.innerHTML = makeOnoCardHTML(card);
-      cDiv.onclick = () => playOnoCard(i);
-      handEl.appendChild(cDiv);
-    });
+    const a = Math.random() * Math.PI * 2;
+    const s = (0.3 + Math.random() * 0.7) * speed;
+    particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: 4 + Math.random() * 5, color, life: 1, decay: 1.8 + Math.random() });
   }
 }
 
-function canPlayOno(card) { return card.c === 'wild' || card.c === onoColor || card.v === onoTop.v; }
-function playOnoCard(idx) {
-  const p = onoPlayers[onoTurn]; if (p.bot) return;
-  const card = p.hand[idx];
-  if (!canPlayOno(card)) { playNote(140, 0.14, 'sawtooth'); return; }
-  if (card.c === 'wild') { pendingWildIdx = idx; document.getElementById('color-modal').classList.remove('hidden'); return; }
-  executeOnoMove(idx, card.c);
+function spawnText(x, y, text, color = '#fff') {
+  floatingTexts.push({ x, y, text, color, life: 1, scale: 0.4 });
 }
-function pickWildColor(col) { document.getElementById('color-modal').classList.add('hidden'); executeOnoMove(pendingWildIdx, col); }
 
-function executeOnoMove(idx, chosenCol) {
-  const p = onoPlayers[onoTurn];
-  const card = p.hand.splice(idx, 1)[0];
-  onoTop = card; onoColor = chosenCol; playNote(620, 0.12);
-  if (p.hand.length === 1 && !onoCalled && !p.bot) { p.hand.push(drawFromDeck(), drawFromDeck()); alert(`Lupa teriak ONO! ${p.name} kena penalti +2 kartu!`); }
-  onoCalled = false;
-  if (p.hand.length === 0) { playNote(920, 0.35); alert(`🏆 SELAMAT! ${p.name} MENANG ONO CARDS!`); backToLobby(); return; }
-
-  let skipStep = 1;
-  if (card.v === 'REV') { if (onoPlayers.length === 2) skipStep = 2; else onoDir *= -1; }
-  else if (card.v === 'SKIP') skipStep = 2;
-  else if (card.v === '+2') { const nxt = (onoTurn + onoDir + onoPlayers.length) % onoPlayers.length; onoPlayers[nxt].hand.push(drawFromDeck(), drawFromDeck()); skipStep = 2; }
-  else if (card.v === '+4') { const nxt = (onoTurn + onoDir + onoPlayers.length) % onoPlayers.length; for (let k = 0; k < 4; k++) onoPlayers[nxt].hand.push(drawFromDeck()); skipStep = 2; }
-  advanceOnoTurn(skipStep);
+function drawWatermark() {
+  ctx.save();
+  ctx.fillStyle = 'rgba(255,255,255,0.28)';
+  ctx.font = '800 11px sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText('by zakariaalmanjaty © 2027', W - 14, H - 10);
+  ctx.restore();
 }
-function drawFromDeck() { if (onoDeck.length === 0) onoDeck = buildOnoDeck(); return onoDeck.pop(); }
-function onoDraw() { const p = onoPlayers[onoTurn]; if (p.bot) return; p.hand.push(drawFromDeck()); playNote(340, 0.08); advanceOnoTurn(1); }
-function advanceOnoTurn(step) {
-  const n = onoPlayers.length; onoTurn = (onoTurn + onoDir * step + n * 6) % n;
-  const nextP = onoPlayers[onoTurn], humanCount = onoPlayers.filter(x => !x.bot).length;
-  renderOno();
-  if (nextP.bot) setTimeout(botOnoMove, 800);
-  else if (humanCount > 1) { document.getElementById('pass-title').innerText = `Berikan Layar ke ${nextP.name}`; document.getElementById('pass-modal').classList.remove('hidden'); }
-}
-function confirmPass() { document.getElementById('pass-modal').classList.add('hidden'); renderOno(); }
-function botOnoMove() {
-  const bot = onoPlayers[onoTurn]; if (!bot || !bot.bot) return;
-  const validIdx = bot.hand.findIndex(c => canPlayOno(c));
-  if (validIdx !== -1) { const card = bot.hand[validIdx]; executeOnoMove(validIdx, card.c === 'wild' ? COLORS[Math.floor(Math.random() * 4)] : card.c); }
-  else { bot.hand.push(drawFromDeck()); advanceOnoTurn(1); }
-}
-const ludoCvs = document.getElementById('ludoCanvas');
-const lctx = ludoCvs.getContext('2d');
 
-let boardShape = 'sq';
-let ludoPlayers = new Array(), ludoTurn = 0, diceVal = 0, rolled = false;
-
-const SQ_COLS  = new Array('#ef4444', '#22c55e', '#eab308', '#3b82f6');
-const SQ_NAMES = new Array('MERAH', 'HIJAU', 'KUNING', 'BIRU');
-const SQ_AVAS  = new Array('🦊', '🦖', '⚽', '😎');
-const SQ_PATH  = [
-  [6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],
-  [1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],
-  [8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],
-  [13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]
-];
-const SQ_HOME = [
-  [[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]], [[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],
-  [[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]], [[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]]
-];
-const SQ_YARDS = [
-  [[2,2],[2,3],[3,2],[3,3]], [[2,11],[2,12],[3,11],[3,12]],
-  [[11,11],[11,12],[12,11],[12,12]], [[11,2],[11,3],[12,2],[12,3]]
-];
-
-const HEX_COLS  = new Array('#16a34a', '#b45309', '#0284c7', '#eab308', '#9333ea', '#dc2626');
-const HEX_NAMES = new Array('HIJAU', 'COKELAT', 'BIRU', 'KUNING', 'UNGU', 'MERAH');
-const HEX_AVAS  = new Array('🦖', '🤠', '😎', '⚽', '👑', '🦊');
-let hexTrack = new Array(), hexHome = new Array(), hexYards = new Array();
-
-function buildHexGrid() {
-  hexTrack = new Array(); hexHome = new Array(); hexYards = new Array();
-  const CX = 460, CY = 460;
-  for (let arm = 0; arm < 6; arm++) {
-    const ang = ((arm * 60) - 120) * Math.PI / 180;
-    const cos = Math.cos(ang), sin = Math.sin(ang);
-    const rot = (lx, ly) => ({ x: CX + lx * cos - ly * sin, y: CY + lx * sin + ly * cos, a: ang });
-
-    for (let r = 0; r < 5; r++) hexTrack.push(rot(-32, -148 - r * 42));
-    hexTrack.push(rot(-32, -358)); hexTrack.push(rot(0, -358)); hexTrack.push(rot(32, -358));
-    for (let r = 4; r >= 0; r--) hexTrack.push(rot(32, -148 - r * 42));
-
-    const hArr = new Array();
-    for (let r = 4; r >= 0; r--) hArr.push(rot(0, -148 - r * 42));
-    hArr.push(rot(0, -95));
-    hexHome.push(hArr);
-
-    const yAng = ang - Math.PI / 6;
-    const yc = Math.cos(yAng), ys = Math.sin(yAng);
-    const yRot = (lx, ly) => ({ x: CX + lx * yc - ly * ys, y: CY + lx * ys + ly * yc });
-    hexYards.push(new Array(yRot(-24, -255), yRot(24, -255), yRot(-32, -310), yRot(32, -310)));
+function updateEffects(dt) {
+  if (shakeTime > 0) shakeTime -= dt;
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 320 * dt;
+    p.life -= p.decay * dt;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+  for (let i = floatingTexts.length - 1; i >= 0; i--) {
+    const t = floatingTexts[i];
+    t.y -= 55 * dt; t.scale += (1.1 - t.scale) * 12 * dt; t.life -= 1.1 * dt;
+    if (t.life <= 0) floatingTexts.splice(i, 1);
   }
 }
 
-function startLodong(shape, count, vsBot) {
-  playNote(587, 0.14);
-  boardShape = shape;
-  if (shape === 'sq') {
-    const activeMask = count === 2 ? new Array(true, false, true, false) : new Array(true, true, true, true);
-    ludoPlayers = SQ_NAMES.map((nm, i) => {
-      const idxAct = count === 2 ? (i === 0 ? 0 : i === 2 ? 1 : -1) : i;
-      const isAct = activeMask[i];
-      const isBot = isAct && vsBot && idxAct > 0;
-      return { active: isAct, name: !isAct ? 'Kosong' : isBot ? `Bot ${nm}` : `Pemain ${idxAct + 1}`, color: SQ_COLS[i], ava: SQ_AVAS[i], coins: 1500 + i * 200, bot: isBot, tokens: new Array(-1, -1, -1, -1) };
-    });
-    ludoTurn = 0;
-  } else {
-    buildHexGrid();
-    ludoPlayers = HEX_NAMES.map((nm, i) => {
-      const isBot = vsBot && i > 0;
-      return { active: true, name: isBot ? `Bot ${nm}` : `Pemain ${i + 1}`, color: HEX_COLS[i], ava: HEX_AVAS[i], coins: 1500 + i * 200, bot: isBot, tokens: new Array(-1, -1, -1, -1) };
-    });
-    ludoTurn = 0;
+function drawEffects() {
+  for (let i = 0; i < particles.length; i++) {
+    const p = particles[i];
+    ctx.save(); ctx.globalAlpha = Math.max(0, p.life);
+    ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
   }
-  diceVal = 0; rolled = false;
-  document.getElementById('lobby-view').classList.add('hidden');
-  document.getElementById('lodong-view').classList.remove('hidden');
-  updateLodongUI(); drawLodong();
-}
-
-function renderProfiles() {
-  const topEl = document.getElementById('prof-top'), botEl = document.getElementById('prof-bot');
-  topEl.innerHTML = ''; botEl.innerHTML = '';
-  const isSq = boardShape === 'sq';
-  topEl.className = 'profiles-row' + (isSq ? ' two-col' : '');
-  botEl.className = 'profiles-row' + (isSq ? ' two-col' : '');
-  const half = isSq ? 2 : 3;
-
-  ludoPlayers.forEach((p, idx) => {
-    const card = document.createElement('div');
-    card.className = 'p-card' + (!p.active ? ' inactive' : idx === ludoTurn ? ' active' : '');
-    card.innerHTML = `<div class="p-ava" style="background:${p.color};">${p.ava}</div><div style="overflow:hidden; text-align:left;"><div style="font-weight:900; white-space:nowrap;">${p.name}</div><div style="color:#fde047; font-size:10px;">🪙 ${p.coins}</div></div>`;
-    if (idx < half) topEl.appendChild(card); else botEl.appendChild(card);
-  });
-}
-
-function updateLodongUI() {
-  renderProfiles();
-  const p = ludoPlayers[ludoTurn];
-  const nm = boardShape === 'sq' ? SQ_NAMES[ludoTurn] : HEX_NAMES[ludoTurn];
-  document.getElementById('ludo-turn-banner').innerText = `Giliran: ${p.name} (${nm})`;
-  document.getElementById('btn-roll').disabled = rolled || p.bot;
-  if (p.bot && !rolled) setTimeout(rollLodong, 680);
-}
-
-function rollLodong() {
-  if (rolled) return;
-  const cube = document.getElementById('dice-val');
-  cube.classList.add('spin'); setTimeout(() => cube.classList.remove('spin'), 180);
-  diceVal = Math.floor(Math.random() * 6) + 1; rolled = true; cube.innerText = diceVal; playNote(480, 0.1);
-
-  const p = ludoPlayers[ludoTurn];
-  const movable = p.tokens.map((pos, idx) => canTokenMove(pos, diceVal) ? idx : -1).filter(i => i !== -1);
-  if (movable.length === 0) {
-    document.getElementById('ludo-log').innerText = `Dadu ${diceVal}: Tidak ada bidak bisa jalan.`;
-    setTimeout(() => nextLodongTurn(false), 800);
-  } else if (p.bot) {
-    const pick = movable.find(i => p.tokens[i] === -1) ?? movable[0];
-    setTimeout(() => moveLodongToken(pick), 580);
-  } else {
-    document.getElementById('ludo-log').innerText = `Dadu ${diceVal}: Klik bidak milikmu di papan!`;
+  for (let i = 0; i < floatingTexts.length; i++) {
+    const t = floatingTexts[i];
+    ctx.save(); ctx.globalAlpha = Math.max(0, t.life);
+    ctx.translate(t.x, t.y); ctx.scale(t.scale, t.scale);
+    ctx.font = '900 26px sans-serif'; ctx.textAlign = 'center';
+    ctx.strokeStyle = '#020617'; ctx.lineWidth = 5; ctx.strokeText(t.text, 0, 0);
+    ctx.fillStyle = t.color; ctx.fillText(t.text, 0, 0);
+    ctx.restore();
   }
-  drawLodong();
 }
 
-function canTokenMove(pos, dice) {
-  const maxPos = boardShape === 'sq' ? 56 : 82;
-  if (pos === -1) return dice === 6;
-  return pos + dice <= maxPos;
+/* ================= 3. MENU & TOURNAMENT FLOW ================= */
+function setPlayers(n) {
+  AudioEngine.pop(); AudioEngine.playBGM('menu');
+  humanCount = n;
+  document.querySelectorAll('.p-btn').forEach(b => b.classList.toggle('active', +b.dataset.p === n));
 }
 
-ludoCvs.addEventListener('click', e => {
-  const rect = ludoCvs.getBoundingClientRect();
-  const mx = ((e.clientX - rect.left) / rect.width) * 920;
-  const my = ((e.clientY - rect.top) / rect.height) * 920;
-  if (!rolled && !ludoPlayers[ludoTurn].bot && Math.hypot(mx - 460, my - 460) < 85) { rollLodong(); return; }
-  if (!rolled || ludoPlayers[ludoTurn].bot) return;
+function toggleAudio() {
+  const m = AudioEngine.toggle();
+  document.getElementById('mute-btn').innerHTML = m ? SVG_VOL_OFF : SVG_VOL_ON;
+}
 
-  const p = ludoPlayers[ludoTurn];
+function updateHud() {
+  const wrap = document.getElementById('hud-scores');
+  wrap.innerHTML = '';
   for (let i = 0; i < 4; i++) {
-    if (!canTokenMove(p.tokens[i], diceVal)) continue;
-    const pt = getBoardXY(ludoTurn, i, p.tokens[i]);
-    if (Math.hypot(pt.x - mx, pt.y - my) < 36) { moveLodongToken(i); return; }
+    const pill = document.createElement('div');
+    pill.className = 'score-pill';
+    pill.style.background = P_COLORS[i];
+    pill.style.color = i === 2 ? '#0f172a' : '#fff';
+    pill.textContent = `${getPlayerName(i)}: ${cupScores[i]}🏆`;
+    wrap.appendChild(pill);
   }
-});
+}
 
-function moveLodongToken(tIdx) {
-  const p = ludoPlayers[ludoTurn];
-  const loopLen = boardShape === 'sq' ? 52 : 78;
-  const stepPerArm = 13;
-  const finishPos = boardShape === 'sq' ? 56 : 82;
+function startSingleGame(type) {
+  AudioEngine.pop();
+  tournamentMode = false;
+  cupScores = new Array(0, 0, 0, 0);
+  launchGame(type);
+}
 
-  if (p.tokens[tIdx] === -1) p.tokens[tIdx] = 0;
-  else p.tokens[tIdx] += diceVal;
-  playNote(660, 0.12);
+function startTournament() {
+  AudioEngine.pop();
+  tournamentMode = true;
+  cupScores = new Array(0, 0, 0, 0);
+  tournamentQueue = new Array('ono', 'lodong', 'gapple', 'fruit');
+  launchGame(tournamentQueue.shift());
+}
 
-  let kicked = false;
-  if (p.tokens[tIdx] >= 0 && p.tokens[tIdx] <= loopLen - 2) {
-    const myGlobal = (ludoTurn * stepPerArm + p.tokens[tIdx]) % loopLen;
-    const isSafe = (myGlobal % stepPerArm === 0) || (myGlobal % stepPerArm === 8);
-    if (!isSafe) {
-      ludoPlayers.forEach((opp, oIdx) => {
-        if (oIdx === ludoTurn || !opp.active) return;
-        opp.tokens.forEach((oPos, otIdx) => {
-          if (oPos >= 0 && oPos <= loopLen - 2 && (oIdx * stepPerArm + oPos) % loopLen === myGlobal) {
-            opp.tokens[otIdx] = -1; kicked = true; p.coins += 100; playNote(170, 0.25, 'sawtooth');
+function launchGame(type) {
+  AudioEngine.playBGM(type);
+  document.getElementById('menu-screen').classList.add('hidden');
+  document.getElementById('result-modal').classList.add('hidden');
+  document.getElementById('game-screen').classList.remove('hidden');
+  document.getElementById('hud-game-title').textContent = type.toUpperCase();
+  updateHud();
+  particles = new Array(); floatingTexts = new Array();
+  if (animId) cancelAnimationFrame(animId);
+
+  if (type === 'ono') currentGame = createOnoGame();
+  if (type === 'lodong') currentGame = createLodongGame();
+  if (type === 'gapple') currentGame = createGappleGame();
+  if (type === 'fruit') currentGame = createFruitGame();
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    updateEffects(dt);
+    if (currentGame && currentGame.update) currentGame.update(dt);
+
+    ctx.save();
+    if (shakeTime > 0) ctx.translate((Math.random() - 0.5) * shakeMag, (Math.random() - 0.5) * shakeMag);
+    if (currentGame && currentGame.draw) currentGame.draw();
+    drawWatermark();
+    drawEffects();
+    ctx.restore();
+
+    animId = requestAnimationFrame(loop);
+  }
+  animId = requestAnimationFrame(loop);
+}
+
+function finishRound(ranks) {
+  AudioEngine.win();
+  const pts = new Array(3, 2, 1, 0);
+  for (let r = 0; r < ranks.length; r++) cupScores[ranks[r]] += pts[r];
+  updateHud();
+
+  const list = document.getElementById('res-list');
+  list.innerHTML = '';
+  for (let idx = 0; idx < ranks.length; idx++) {
+    const pIdx = ranks[idx];
+    const row = document.createElement('div');
+    row.className = 'podium-row';
+    row.style.background = P_COLORS[pIdx];
+    row.style.color = pIdx === 2 ? '#0f172a' : '#fff';
+    row.innerHTML = `<span>#${idx + 1} ${getPlayerName(pIdx)}</span><span>+${pts[idx]} 🏆 (Total: ${cupScores[pIdx]})</span>`;
+    list.appendChild(row);
+  }
+
+  const isEnd = !tournamentMode || tournamentQueue.length === 0;
+  document.getElementById('res-title').textContent = isEnd && tournamentMode ? '👑 JUARA TURNAMEN!' : '🏆 RONDE SELESAI!';
+  document.getElementById('res-next-btn').textContent = isEnd ? 'KEMBALI KE MENU' : 'GAME BERIKUTNYA ➔';
+  document.getElementById('result-modal').classList.remove('hidden');
+}
+
+function handleNextStep() {
+  AudioEngine.pop();
+  if (tournamentMode && tournamentQueue.length > 0) launchGame(tournamentQueue.shift());
+  else backToMenu();
+}
+
+function backToMenu() {
+  if (animId) cancelAnimationFrame(animId);
+  currentGame = null;
+  AudioEngine.playBGM('menu');
+  document.getElementById('result-modal').classList.add('hidden');
+  document.getElementById('game-screen').classList.add('hidden');
+  document.getElementById('menu-screen').classList.remove('hidden');
+}
+
+canvas.addEventListener('pointerdown', e => { if (currentGame && currentGame.onDown) currentGame.onDown(e.clientX, e.clientY, e.pointerId); });
+canvas.addEventListener('pointermove', e => { if (currentGame && currentGame.onMove) currentGame.onMove(e.clientX, e.clientY, e.pointerId); });
+canvas.addEventListener('pointerup', e => { if (currentGame && currentGame.onUp) currentGame.onUp(e.pointerId); });
+
+/* ================= GAME 1: ONO (PILIH WARNA WILD & NAMA BEBAS KARTU) ================= */
+function createOnoGame() {
+  const cols = new Array('#f43f5e', '#3b82f6', '#eab308', '#10b981');
+  const vals = new Array('0','1','2','3','4','5','6','7','8','9','SKIP','REV','+2');
+  let hands = new Array(new Array(), new Array(), new Array(), new Array());
+  let discard = { c: cols[Math.floor(Math.random() * 4)], v: '5' };
+  let turn = 0, dir = 1, botTimer = 0.85, flyingCards = new Array();
+  let onoCalled = new Array(false, false, false, false);
+  let privacyLock = false;
+  let pendingWild = null; // Menyimpan kartu WILD / +4 saat menunggu pemain memilih warna
+
+  function drawCardObj() {
+    if (Math.random() < 0.14) return { c: '#0f172a', v: Math.random() < 0.5 ? 'WILD' : '+4', wild: true };
+    return { c: cols[Math.floor(Math.random() * 4)], v: vals[Math.floor(Math.random() * vals.length)], wild: false };
+  }
+  for (let p = 0; p < 4; p++) for (let k = 0; k < 6; k++) hands[p].push(drawCardObj());
+
+  function canPlay(card) { return card.wild || card.c === discard.c || card.v === discard.v; }
+
+  function nextTurn(skip = 1) {
+    turn = (turn + dir * skip + 40) % 4;
+    botTimer = 0.85;
+    privacyLock = (humanCount > 1 && turn < humanCount);
+  }
+
+  function resolveCardEffect(pIdx, card) {
+    discard = card;
+    AudioEngine.slam();
+    spawnParticles(W / 2 + 44, H / 2, card.c, 20, 250);
+    if (card.v === '+2' || card.v === '+4') {
+      triggerShake(11, 0.25);
+      const victim = (turn + dir + 4) % 4;
+      const n = card.v === '+2' ? 2 : 4;
+      for (let k = 0; k < n; k++) hands[victim].push(drawCardObj());
+      onoCalled[victim] = false;
+      spawnText(W / 2, H / 2 - 85, `${getPlayerName(victim)} KENA ${card.v}!`, '#facc15');
+    } else if (card.v === 'REV') {
+      dir *= -1;
+      spawnText(W / 2, H / 2 - 85, 'ARAH BERBALIK!', '#38bdf8');
+    } else if (card.v === 'SKIP') {
+      spawnText(W / 2, H / 2 - 85, 'LEWAT GILIRAN!', '#f87171');
+    }
+
+    if (hands[pIdx].length === 1 && pIdx >= humanCount) {
+      onoCalled[pIdx] = true;
+      spawnText(W / 2, H / 2 - 115, `${getPlayerName(pIdx)}: ONO!`, '#facc15');
+    }
+
+    if (hands[pIdx].length === 0) {
+      const ranks = new Array(0, 1, 2, 3).sort((a, b) => hands[a].length - hands[b].length);
+      finishRound(ranks);
+      return;
+    }
+    nextTurn(card.v === 'SKIP' ? 2 : 1);
+  }
+
+  function playCard(pIdx, cardIdx, sx, sy) {
+    const card = hands[pIdx].splice(cardIdx, 1)[0];
+    AudioEngine.whoosh();
+    if (card.wild && pIdx >= humanCount) card.c = cols[Math.floor(Math.random() * 4)];
+    flyingCards.push({ card, x: sx, y: sy, tx: W / 2 + 44, ty: H / 2, t: 0, rot: (Math.random() - 0.5) * 0.5 });
+
+    setTimeout(() => {
+      if (card.wild && pIdx < humanCount) {
+        discard = card;
+        pendingWild = { pIdx, card };
+        AudioEngine.pop();
+      } else {
+        resolveCardEffect(pIdx, card);
+      }
+    }, 210);
+  }
+
+  function getHandPositions(p) {
+    const cx = W / 2, cy = H / 2;
+    if (p === 0) return { x: cx, y: H - 46, ang: 0 };
+    if (p === 1) return { x: cx, y: 92, ang: Math.PI };
+    if (p === 2) return { x: 48, y: cy, ang: Math.PI / 2 };
+    return { x: W - 48, y: cy, ang: -Math.PI / 2 };
+  }
+
+  return {
+    update(dt) {
+      for (let i = flyingCards.length - 1; i >= 0; i--) {
+        const f = flyingCards[i];
+        f.t += dt * 4.5;
+        f.x += (f.tx - f.x) * 14 * dt;
+        f.y += (f.ty - f.y) * 14 * dt;
+        if (f.t >= 1) flyingCards.splice(i, 1);
+      }
+      if (turn >= humanCount && flyingCards.length === 0 && !pendingWild) {
+        botTimer -= dt;
+        if (botTimer <= 0) {
+          const validIdx = hands[turn].findIndex(canPlay);
+          const pos = getHandPositions(turn);
+          if (validIdx !== -1) playCard(turn, validIdx, pos.x, pos.y);
+          else {
+            hands[turn].push(drawCardObj());
+            onoCalled[turn] = false;
+            AudioEngine.pop();
+            spawnText(pos.x, pos.y, '+1 KARTU', '#94a3b8');
+            nextTurn(1);
           }
-        });
+        }
+      }
+    },
+    draw() {
+      const g = ctx.createRadialGradient(W / 2, H / 2, 30, W / 2, H / 2, Math.max(W, H) * 0.72);
+      g.addColorStop(0, '#4c0519'); g.addColorStop(1, '#140207');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+      ctx.save(); ctx.globalAlpha = 0.09; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
+      const bgCards = new Array(new Array(W*0.22, H*0.28, -0.3), new Array(W*0.78, H*0.28, 0.3), new Array(W*0.22, H*0.72, 0.25), new Array(W*0.78, H*0.72, -0.25));
+      for (let i = 0; i < bgCards.length; i++) {
+        ctx.save(); ctx.translate(bgCards[i][0], bgCards[i][1]); ctx.rotate(bgCards[i][2]);
+        ctx.beginPath(); ctx.roundRect(-34, -50, 68, 100, 12); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(0, 0, 20, 32, 0.35, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+
+      ctx.save(); ctx.translate(W / 2, H / 2);
+      ctx.strokeStyle = P_COLORS[turn]; ctx.lineWidth = 8;
+      ctx.setLineDash(new Array(20, 12)); ctx.lineDashOffset = -performance.now() * 0.04 * dir;
+      ctx.beginPath(); ctx.arc(0, 0, 96, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+
+      drawOnoBack(W / 2 - 44, H / 2, 0);
+      drawOnoFront(W / 2 + 44, H / 2, discard.c, discard.v, 0.06, false);
+
+      for (let p = 0; p < 4; p++) {
+        const pos = getHandPositions(p);
+        const h = hands[p];
+        const isHuman = p < humanCount;
+        const isTurn = p === turn;
+        const showFront = isHuman && isTurn && !privacyLock && !pendingWild;
+        const spread = Math.min(34, 240 / Math.max(1, h.length));
+
+        for (let idx = 0; idx < h.length; idx++) {
+          const card = h[idx];
+          const offset = (idx - (h.length - 1) / 2) * spread;
+          ctx.save();
+          ctx.translate(pos.x, pos.y);
+          ctx.rotate(pos.ang);
+          const lift = (showFront && canPlay(card)) ? -14 + Math.sin(performance.now() * 0.01) * 3 : 0;
+          if (showFront) drawOnoFront(offset, lift, card.c, card.v, offset * 0.003, canPlay(card));
+          else drawOnoBack(offset, 0, offset * 0.003);
+          ctx.restore();
+        }
+
+        ctx.save();
+        const lbl = getPlayerName(p) + (onoCalled[p] ? ' [ONO!]' : '');
+        let lx = pos.x, ly = pos.y;
+        if (p === 0) ly = H - 108;
+        else if (p === 1) ly = 152;
+        else if (p === 2) lx = 115;
+        else if (p === 3) lx = W - 115;
+
+        ctx.fillStyle = isTurn ? P_COLORS[p] : 'rgba(15, 23, 42, 0.85)';
+        ctx.beginPath(); ctx.roundRect(lx - 44, ly - 11, 88, 22, 99); ctx.fill();
+        ctx.strokeStyle = isTurn ? '#fff' : 'rgba(255,255,255,0.28)'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = isTurn && p === 2 ? '#0f172a' : '#fff';
+        ctx.font = '900 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(lbl, lx, ly + 0.5);
+        ctx.restore();
+      }
+
+      if (pendingWild) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(5, 8, 17, 0.78)'; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.roundRect(W / 2 - 155, H / 2 - 72, 310, 144, 24); ctx.fill();
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = '#facc15'; ctx.font = '900 15px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('PILIH WARNA KARTU WILD!', W / 2, H / 2 - 42);
+        for (let c = 0; c < 4; c++) {
+          const bx = W / 2 - 96 + c * 64, by = H / 2 + 12;
+          ctx.fillStyle = cols[c]; ctx.beginPath(); ctx.arc(bx, by, 24, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.stroke();
+        }
+        ctx.restore();
+        return;
+      }
+
+      if (privacyLock) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(5, 8, 17, 0.82)'; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = P_COLORS[turn];
+        ctx.beginPath(); ctx.roundRect(W / 2 - 150, H / 2 - 36, 300, 72, 20); ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = turn === 2 ? '#0f172a' : '#ffffff';
+        ctx.font = '900 17px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(`TAP BUKA KARTU ${getPlayerName(turn)}`, W / 2, H / 2);
+        ctx.restore();
+        return;
+      }
+
+      if (turn < humanCount && hands[turn].length <= 2 && !onoCalled[turn]) {
+        ctx.save(); ctx.translate(W / 2 + 138, H / 2);
+        const pulse = 1 + Math.sin(performance.now() * 0.012) * 0.08;
+        ctx.scale(pulse, pulse);
+        ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4; ctx.stroke();
+        ctx.fillStyle = '#facc15'; ctx.font = '900 16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('ONO!', 0, 1);
+        ctx.restore();
+      }
+
+      for (let i = 0; i < flyingCards.length; i++) {
+        const f = flyingCards[i];
+        drawOnoFront(f.x, f.y, f.card.c, f.card.v, f.rot, true);
+      }
+    },
+    onDown(mx, my) {
+      if (pendingWild) {
+        for (let c = 0; c < 4; c++) {
+          const bx = W / 2 - 96 + c * 64, by = H / 2 + 12;
+          if (Math.hypot(mx - bx, my - by) < 30) {
+            pendingWild.card.c = cols[c];
+            const pw = pendingWild;
+            pendingWild = null;
+            resolveCardEffect(pw.pIdx, pw.card);
+            return;
+          }
+        }
+        return;
+      }
+      if (turn >= humanCount || flyingCards.length > 0) return;
+      if (privacyLock) { privacyLock = false; AudioEngine.pop(); return; }
+      if (hands[turn].length <= 2 && !onoCalled[turn] && Math.hypot(mx - (W / 2 + 138), my - H / 2) < 40) {
+        onoCalled[turn] = true; AudioEngine.win();
+        spawnParticles(W / 2 + 138, H / 2, '#facc15', 22, 240);
+        spawnText(W / 2, H / 2 - 80, `${getPlayerName(turn)}: ONO!`, '#facc15');
+        return;
+      }
+      if (Math.hypot(mx - (W / 2 - 44), my - H / 2) < 46) {
+        hands[turn].push(drawCardObj());
+        onoCalled[turn] = false; AudioEngine.pop();
+        spawnText(W / 2 - 44, H / 2 - 45, '+1 KARTU', '#fff');
+        nextTurn(1);
+        return;
+      }
+      const pos = getHandPositions(turn);
+      const h = hands[turn];
+      const spread = Math.min(34, 240 / Math.max(1, h.length));
+      for (let i = h.length - 1; i >= 0; i--) {
+        const offset = (i - (h.length - 1) / 2) * spread;
+        const dx = mx - pos.x, dy = my - pos.y;
+        const rx = dx * Math.cos(-pos.ang) - dy * Math.sin(-pos.ang);
+        const ry = dx * Math.sin(-pos.ang) + dy * Math.cos(-pos.ang);
+        if (Math.abs(rx - offset) < 28 && Math.abs(ry) < 46 && canPlay(h[i])) {
+          playCard(turn, i, mx, my);
+          break;
+        }
+      }
+    }
+  };
+}
+
+function drawOnoBack(x, y, rot) {
+  ctx.save();
+  ctx.translate(x, y); ctx.rotate(rot);
+  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(-28, -42, 56, 84, 10); ctx.fill();
+  ctx.fillStyle = '#090d16'; ctx.beginPath(); ctx.roundRect(-24, -38, 48, 76, 8); ctx.fill();
+  ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.ellipse(0, 0, 18, 28, 0.35, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.save(); ctx.rotate(-0.35);
+  ctx.fillStyle = '#facc15'; ctx.font = '900 15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.strokeStyle = '#020617'; ctx.lineWidth = 3; ctx.strokeText('ONO', 0, 1);
+  ctx.fillText('ONO', 0, 1);
+  ctx.restore();
+  ctx.restore();
+}
+
+function drawOnoSymbol(val, col, scale = 1) {
+  ctx.save(); ctx.scale(scale, scale);
+  if (val === 'SKIP') {
+    ctx.strokeStyle = col; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-7, 7); ctx.lineTo(7, -7); ctx.stroke();
+  } else if (val === 'REV') {
+    ctx.strokeStyle = col; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.arc(0, -2, 8, Math.PI, 0); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 2, 8, 0, Math.PI); ctx.stroke();
+  } else if (val === 'WILD') {
+    const wCols = new Array('#f43f5e', '#3b82f6', '#eab308', '#10b981');
+    for (let i = 0; i < 4; i++) {
+      ctx.fillStyle = wCols[i]; ctx.beginPath(); ctx.moveTo(0, 0);
+      ctx.arc(0, 0, 12, i * Math.PI * 0.5, (i + 1) * Math.PI * 0.5); ctx.closePath(); ctx.fill();
+    }
+  } else {
+    ctx.fillStyle = col === '#0f172a' ? '#facc15' : col;
+    ctx.font = '900 22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(val, 0, 1);
+  }
+  ctx.restore();
+}
+
+function drawOnoFront(x, y, color, val, rot, glow) {
+  ctx.save();
+  ctx.translate(x, y); ctx.rotate(rot);
+  if (glow) { ctx.shadowColor = '#facc15'; ctx.shadowBlur = 18; }
+  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(-28, -42, 56, 84, 10); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(-24, -38, 48, 76, 8); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.beginPath(); ctx.moveTo(-24, -38); ctx.lineTo(24, -38); ctx.lineTo(-24, 15); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(0, 0, 16, 26, 0.35, 0, Math.PI * 2); ctx.fill();
+  drawOnoSymbol(val, color, 1);
+  ctx.fillStyle = '#ffffff'; ctx.font = '900 10px sans-serif'; ctx.textAlign = 'center';
+  const cornerTxt = val === 'SKIP' ? '⊘' : (val === 'REV' ? '⇄' : (val === 'WILD' ? 'W' : val));
+  ctx.fillText(cornerTxt, -15, -28); ctx.fillText(cornerTxt, 15, 29);
+  ctx.restore();
+}
+
+/* ================= GAME 2: LODONG (4 PION PIN MAPS & LATAR ILUSTRASI) ================= */
+function createLodongGame() {
+  const LOOP = new Array(
+    new Array(6,13), new Array(6,12), new Array(6,11), new Array(6,10), new Array(6,9),
+    new Array(5,8), new Array(4,8), new Array(3,8), new Array(2,8), new Array(1,8), new Array(0,8),
+    new Array(0,7), new Array(0,6),
+    new Array(1,6), new Array(2,6), new Array(3,6), new Array(4,6), new Array(5,6),
+    new Array(6,5), new Array(6,4), new Array(6,3), new Array(6,2), new Array(6,1), new Array(6,0),
+    new Array(7,0), new Array(8,0),
+    new Array(8,1), new Array(8,2), new Array(8,3), new Array(8,4), new Array(8,5),
+    new Array(9,6), new Array(10,6), new Array(11,6), new Array(12,6), new Array(13,6), new Array(14,6),
+    new Array(14,7), new Array(14,8),
+    new Array(13,8), new Array(12,8), new Array(11,8), new Array(10,8), new Array(9,8),
+    new Array(8,9), new Array(8,10), new Array(8,11), new Array(8,12), new Array(8,13), new Array(8,14),
+    new Array(7,14), new Array(6,14)
+  );
+  const HOMES = new Array(
+    new Array(new Array(7,13), new Array(7,12), new Array(7,11), new Array(7,10), new Array(7,9)),
+    new Array(new Array(1,7), new Array(2,7), new Array(3,7), new Array(4,7), new Array(5,7)),
+    new Array(new Array(7,1), new Array(7,2), new Array(7,3), new Array(7,4), new Array(7,5)),
+    new Array(new Array(13,7), new Array(12,7), new Array(11,7), new Array(10,7), new Array(9,7))
+  );
+  const START_OFFSETS = new Array(0, 13, 26, 39);
+  const SAFE_INDICES = new Array(0, 8, 13, 21, 26, 34, 39, 47);
+
+  // 4 pion penuh untuk setiap pemain!
+  let pawns = new Array(
+    new Array(-1, -1, -1, -1),
+    new Array(-1, -1, -1, -1),
+    new Array(-1, -1, -1, -1),
+    new Array(-1, -1, -1, -1)
+  );
+  let turn = 0, diceVal = 6, rolling = false, rollTimer = 0, diceSpin = 0, diceBounce = 0, waitingSelect = false;
+  let hopAnim = null;
+
+  function getBoardMetrics() {
+    const size = Math.min(W - 30, H - 115);
+    const cell = size / 15;
+    const ox = (W - size) / 2;
+    const oy = (H - size) / 2 + 16;
+    return { size, cell, ox, oy };
+  }
+
+  function getPawnXY(p, idx, step) {
+    const { cell, ox, oy } = getBoardMetrics();
+    if (step < 0) {
+      const bases = new Array(
+        new Array(new Array(2.1,11.1), new Array(3.9,11.1), new Array(2.1,12.9), new Array(3.9,12.9)),
+        new Array(new Array(2.1,2.1),  new Array(3.9,2.1),  new Array(2.1,3.9),  new Array(3.9,3.9)),
+        new Array(new Array(11.1,2.1), new Array(12.9,2.1), new Array(11.1,3.9), new Array(12.9,3.9)),
+        new Array(new Array(11.1,11.1),new Array(12.9,11.1),new Array(11.1,12.9),new Array(12.9,12.9))
+      );
+      return { x: ox + bases[p][idx][0] * cell, y: oy + bases[p][idx][1] * cell };
+    }
+    if (step >= 56) return { x: ox + 7.5 * cell, y: oy + 7.5 * cell };
+    if (step >= 50) {
+      const h = HOMES[p][step - 50];
+      return { x: ox + (h[0] + 0.5) * cell, y: oy + (h[1] + 0.5) * cell };
+    }
+    const gIdx = (step + START_OFFSETS[p]) % 52;
+    const c = LOOP[gIdx];
+    return { x: ox + (c[0] + 0.5) * cell, y: oy + (c[1] + 0.5) * cell };
+  }
+
+  function canMovePawn(p, idx) {
+    const st = pawns[p][idx];
+    if (st >= 56) return false;
+    if (st === -1) return diceVal === 6;
+    return st + diceVal <= 56;
+  }
+
+  function startHopSequence(p, idx) {
+    waitingSelect = false;
+    const fromStep = pawns[p][idx];
+    const stepsLeft = fromStep === -1 ? 1 : diceVal;
+    const nextStep = fromStep === -1 ? 0 : fromStep + 1;
+    hopAnim = { p, idx, fromStep, toStep: nextStep, t: 0, remaining: stepsLeft - 1 };
+    AudioEngine.hop();
+  }
+
+  function finishHopLanding(p, idx) {
+    const st = pawns[p][idx];
+    const mc = getPawnXY(p, idx, st);
+    spawnParticles(mc.x, mc.y, P_COLORS[p], 14, 150);
+
+    if (st >= 0 && st < 50) {
+      const gIdx = (st + START_OFFSETS[p]) % 52;
+      if (!SAFE_INDICES.includes(gIdx)) {
+        for (let op = 0; op < 4; op++) {
+          if (op === p) continue;
+          for (let oi = 0; oi < 4; oi++) {
+            if (pawns[op][oi] >= 0 && pawns[op][oi] < 50) {
+              const og = (pawns[op][oi] + START_OFFSETS[op]) % 52;
+              if (og === gIdx) {
+                pawns[op][oi] = -1;
+                triggerShake(13, 0.3); AudioEngine.slam();
+                spawnParticles(mc.x, mc.y, P_COLORS[op], 28, 280);
+                spawnText(mc.x, mc.y - 28, 'TERMAKAN!', '#f43f5e');
+              }
+            }
+          }
+        }
+      }
+    }
+
+    if (pawns[p].every(v => v >= 56)) {
+      const ranks = new Array(0, 1, 2, 3).sort((a, b) => {
+        const sumA = pawns[a][0] + pawns[a][1] + pawns[a][2] + pawns[a][3];
+        const sumB = pawns[b][0] + pawns[b][1] + pawns[b][2] + pawns[b][3];
+        return sumB - sumA;
       });
+      finishRound(ranks);
+      return;
+    }
+    if (diceVal !== 6) turn = (turn + 1) % 4;
+    rollTimer = 0;
+  }
+
+  function rollDice() {
+    if (rolling || waitingSelect || hopAnim) return;
+    rolling = true; rollTimer = 0.65; diceSpin = 0;
+  }
+
+  function drawMapPinPawn(x, y, cell, p, jumpArc, scaleX, scaleY, selectable) {
+    const r = cell * 0.34;
+    ctx.save();
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+    ctx.beginPath();
+    ctx.ellipse(x, y + cell * 0.26, r * 0.85 * (1 - jumpArc / (cell * 2.2)), r * 0.38, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.translate(x, y - jumpArc + cell * 0.22);
+    ctx.scale(scaleX, scaleY);
+    if (selectable) {
+      ctx.shadowColor = '#facc15'; ctx.shadowBlur = 18;
+      const pulse = 1 + Math.sin(performance.now() * 0.015) * 0.16;
+      ctx.scale(pulse, pulse);
+    }
+
+    const headY = -r * 1.45;
+    const grad = ctx.createLinearGradient(-r, headY - r, r, 0);
+    grad.addColorStop(0, P_COLORS[p]);
+    grad.addColorStop(1, P_DARK[p]);
+
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(-r * 0.95, -r * 0.65, -r, headY - r * 0.2, -r, headY);
+    ctx.arc(0, headY, r, Math.PI, 0, false);
+    ctx.bezierCurveTo(r, headY - r * 0.2, r * 0.95, -r * 0.65, 0, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(0, headY, r * 0.42, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = P_DARK[p];
+    ctx.beginPath(); ctx.arc(0, headY, r * 0.18, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  return {
+    update(dt) {
+      if (diceBounce > 0) diceBounce = Math.max(0, diceBounce - dt * 3.8);
+
+      if (hopAnim) {
+        hopAnim.t += dt * 6.5;
+        if (hopAnim.t >= 1) {
+          pawns[hopAnim.p][hopAnim.idx] = hopAnim.toStep;
+          if (hopAnim.remaining > 0) {
+            hopAnim.fromStep = hopAnim.toStep;
+            hopAnim.toStep += 1;
+            hopAnim.t = 0;
+            hopAnim.remaining -= 1;
+            AudioEngine.hop();
+          } else {
+            const doneP = hopAnim.p, doneIdx = hopAnim.idx;
+            hopAnim = null;
+            finishHopLanding(doneP, doneIdx);
+          }
+        }
+        return;
+      }
+
+      if (turn >= humanCount && !rolling && !waitingSelect) {
+        rollTimer -= dt;
+        if (rollTimer <= -0.45) rollDice();
+      }
+
+      if (rolling) {
+        rollTimer -= dt;
+        diceSpin += dt * 24;
+        if (Math.random() < 0.45) { diceVal = 1 + Math.floor(Math.random() * 6); AudioEngine.dice(); }
+        if (rollTimer <= 0) {
+          rolling = false; diceBounce = 1;
+          diceVal = 1 + Math.floor(Math.random() * 6);
+          AudioEngine.slam();
+          const validList = new Array();
+          for (let i = 0; i < 4; i++) if (canMovePawn(turn, i)) validList.push(i);
+
+          if (validList.length === 0) {
+            spawnText(W / 2, H / 2, 'TIDAK ADA LANGKAH!', '#f8fafc');
+            turn = (turn + 1) % 4; rollTimer = 0;
+          } else if (turn >= humanCount) {
+            startHopSequence(turn, validList[0]);
+          } else if (validList.length === 1) {
+            startHopSequence(turn, validList[0]);
+          } else {
+            waitingSelect = true;
+          }
+        }
+      }
+    },
+    draw() {
+      const bg = ctx.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, Math.max(W, H) * 0.78);
+      bg.addColorStop(0, '#1e3a8a'); bg.addColorStop(1, '#060913');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+      // Ilustrasi Latar Dadu & Bintang Ludo Mengambang
+      ctx.save(); ctx.globalAlpha = 0.09; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
+      const bgDice = new Array(new Array(W*0.14, H*0.28, -0.2), new Array(W*0.86, H*0.28, 0.2), new Array(W*0.14, H*0.74, 0.25), new Array(W*0.86, H*0.74, -0.25));
+      for (let i = 0; i < bgDice.length; i++) {
+        ctx.save(); ctx.translate(bgDice[i][0], bgDice[i][1]); ctx.rotate(bgDice[i][2]);
+        ctx.beginPath(); ctx.roundRect(-38, -38, 76, 76, 14); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+
+      const { size, cell, ox, oy } = getBoardMetrics();
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 28; ctx.shadowOffsetY = 10;
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath(); ctx.roundRect(ox - 12, oy - 12, size + 24, size + 24, 24); ctx.fill();
+      ctx.restore();
+
+      const bases = new Array(new Array(0, 9, 0), new Array(0, 0, 1), new Array(9, 0, 2), new Array(9, 9, 3));
+      for (let b = 0; b < 4; b++) {
+        const bx = bases[b][0], by = bases[b][1], p = bases[b][2];
+        const bGrad = ctx.createLinearGradient(ox + bx * cell, oy + by * cell, ox + (bx + 6) * cell, oy + (by + 6) * cell);
+        bGrad.addColorStop(0, P_COLORS[p]); bGrad.addColorStop(1, P_DARK[p]);
+        ctx.fillStyle = bGrad;
+        ctx.beginPath(); ctx.roundRect(ox + bx * cell + 2, oy + by * cell + 2, cell * 6 - 4, cell * 6 - 4, 16); ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.roundRect(ox + (bx + 1) * cell, oy + (by + 1) * cell, cell * 4, cell * 4, 14); ctx.fill();
+
+        const slots = b === 0 ? new Array(new Array(2.1,11.1), new Array(3.9,11.1), new Array(2.1,12.9), new Array(3.9,12.9))
+                    : b === 1 ? new Array(new Array(2.1,2.1),  new Array(3.9,2.1),  new Array(2.1,3.9),  new Array(3.9,3.9))
+                    : b === 2 ? new Array(new Array(11.1,2.1), new Array(12.9,2.1), new Array(11.1,3.9), new Array(12.9,3.9))
+                    : new Array(new Array(11.1,11.1),new Array(12.9,11.1),new Array(11.1,12.9),new Array(12.9,12.9));
+        for (let s = 0; s < 4; s++) {
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.08)';
+          ctx.beginPath(); ctx.arc(ox + slots[s][0] * cell, oy + slots[s][1] * cell, cell * 0.4, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      for (let i = 0; i < LOOP.length; i++) {
+        const gx = LOOP[i][0], gy = LOOP[i][1];
+        ctx.fillStyle = '#ffffff';
+        if (i === 0) ctx.fillStyle = P_COLORS[0];
+        if (i === 13) ctx.fillStyle = P_COLORS[1];
+        if (i === 26) ctx.fillStyle = P_COLORS[2];
+        if (i === 39) ctx.fillStyle = P_COLORS[3];
+        ctx.beginPath(); ctx.roundRect(ox + gx * cell + 1, oy + gy * cell + 1, cell - 2, cell - 2, 4); ctx.fill();
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1; ctx.stroke();
+
+        if (SAFE_INDICES.includes(i)) {
+          ctx.fillStyle = i % 13 === 0 ? '#ffffff' : '#64748b';
+          ctx.font = `${Math.floor(cell * 0.6)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('★', ox + (gx + 0.5) * cell, oy + (gy + 0.54) * cell);
+        }
+      }
+
+      for (let p = 0; p < 4; p++) {
+        for (let s = 0; s < 5; s++) {
+          const gx = HOMES[p][s][0], gy = HOMES[p][s][1];
+          ctx.fillStyle = P_COLORS[p];
+          ctx.beginPath(); ctx.roundRect(ox + gx * cell + 1, oy + gy * cell + 1, cell - 2, cell - 2, 4); ctx.fill();
+        }
+      }
+
+      const cx = ox + 7.5 * cell, cy = oy + 7.5 * cell;
+      const tris = new Array(
+        new Array(ox + 6 * cell, oy + 9 * cell, ox + 9 * cell, oy + 9 * cell, 0),
+        new Array(ox + 6 * cell, oy + 6 * cell, ox + 6 * cell, oy + 9 * cell, 1),
+        new Array(ox + 6 * cell, oy + 6 * cell, ox + 9 * cell, oy + 6 * cell, 2),
+        new Array(ox + 9 * cell, oy + 6 * cell, ox + 9 * cell, oy + 9 * cell, 3)
+      );
+      for (let t = 0; t < 4; t++) {
+        ctx.fillStyle = P_COLORS[tris[t][4]];
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(tris[t][0], tris[t][1]); ctx.lineTo(tris[t][2], tris[t][3]); ctx.closePath(); ctx.fill();
+      }
+
+      for (let p = 0; p < 4; p++) {
+        for (let idx = 0; idx < 4; idx++) {
+          let px = 0, py = 0, jumpArc = 0, scaleX = 1, scaleY = 1;
+          if (hopAnim && hopAnim.p === p && hopAnim.idx === idx) {
+            const pA = getPawnXY(p, idx, hopAnim.fromStep);
+            const pB = getPawnXY(p, idx, hopAnim.toStep);
+            const ease = hopAnim.t * hopAnim.t * (3 - 2 * hopAnim.t);
+            px = pA.x + (pB.x - pA.x) * ease;
+            py = pA.y + (pB.y - pA.y) * ease;
+            jumpArc = Math.sin(hopAnim.t * Math.PI) * (cell * 0.78);
+            const stretch = Math.sin(hopAnim.t * Math.PI) * 0.24;
+            scaleX = 1 - stretch * 0.55;
+            scaleY = 1 + stretch;
+          } else {
+            const pt = getPawnXY(p, idx, pawns[p][idx]);
+            px = pt.x + (pawns[p][idx] >= 0 ? (idx - 1.5) * 3 : 0);
+            py = pt.y;
+          }
+          const selectable = waitingSelect && p === turn && canMovePawn(p, idx);
+          drawMapPinPawn(px, py, cell, p, jumpArc, scaleX, scaleY, selectable);
+        }
+      }
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      if (rolling) {
+        const jumpD = Math.abs(Math.sin(diceSpin * 0.5)) * 14;
+        ctx.translate(0, -jumpD);
+        ctx.rotate(diceSpin);
+        const s3d = 1.15 + Math.sin(diceSpin * 0.7) * 0.18;
+        ctx.scale(s3d, s3d * (0.85 + Math.abs(Math.cos(diceSpin * 0.5)) * 0.25));
+      } else {
+        const bScale = 1 + Math.sin(diceBounce * Math.PI) * 0.28;
+        ctx.scale(bScale, bScale);
+      }
+
+      const dSize = cell * 1.75;
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath(); ctx.roundRect(-dSize / 2, -dSize / 2 + 4, dSize, dSize, 12); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.roundRect(-dSize / 2, -dSize / 2, dSize, dSize, 12); ctx.fill();
+      ctx.strokeStyle = P_COLORS[turn]; ctx.lineWidth = 4; ctx.stroke();
+
+      ctx.fillStyle = diceVal === 1 || diceVal === 6 ? '#f43f5e' : '#0f172a';
+      const pipMap = {
+        1: new Array(new Array(0,0)),
+        2: new Array(new Array(-0.25,-0.25), new Array(0.25,0.25)),
+        3: new Array(new Array(-0.25,-0.25), new Array(0,0), new Array(0.25,0.25)),
+        4: new Array(new Array(-0.25,-0.25), new Array(0.25,-0.25), new Array(-0.25,0.25), new Array(0.25,0.25)),
+        5: new Array(new Array(-0.25,-0.25), new Array(0.25,-0.25), new Array(0,0), new Array(-0.25,0.25), new Array(0.25,0.25)),
+        6: new Array(new Array(-0.25,-0.28), new Array(0.25,-0.28), new Array(-0.25,0), new Array(0.25,0), new Array(-0.25,0.28), new Array(0.25,0.28))
+      }[diceVal];
+      for (let i = 0; i < pipMap.length; i++) {
+        ctx.beginPath(); ctx.arc(pipMap[i][0] * dSize, pipMap[i][1] * dSize, dSize * 0.095, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+
+      ctx.fillStyle = P_COLORS[turn];
+      ctx.beginPath(); ctx.roundRect(W / 2 - 140, oy + size + 12, 280, 26, 99); ctx.fill();
+      ctx.fillStyle = turn === 2 ? '#0f172a' : '#ffffff';
+      ctx.font = '900 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const msg = waitingSelect ? `PILIH PION ${getPlayerName(turn)}!` : (turn < humanCount ? `GILIRAN ${getPlayerName(turn)} (TAP DADU)` : `GILIRAN ${getPlayerName(turn)}...`);
+      ctx.fillText(msg, W / 2, oy + size + 25);
+    },
+    onDown(mx, my) {
+      if (turn >= humanCount || hopAnim) return;
+      const { cell, ox, oy } = getBoardMetrics();
+      const cx = ox + 7.5 * cell, cy = oy + 7.5 * cell;
+      if (waitingSelect) {
+        for (let idx = 0; idx < 4; idx++) {
+          if (canMovePawn(turn, idx)) {
+            const pt = getPawnXY(turn, idx, pawns[turn][idx]);
+            if (Math.hypot(mx - pt.x, my - pt.y) < cell * 0.9) { startHopSequence(turn, idx); return; }
+          }
+        }
+      } else if (Math.hypot(mx - cx, my - cy) < cell * 1.45) {
+        rollDice();
+      }
+    }
+  };
+}
+/* ================= GAME 3: GAPPLE (NAMA BEBAS BATU & ILUSTRASI DOMINO) ================= */
+function createGappleGame() {
+  let pool = new Array();
+  for (let a = 0; a <= 6; a++) for (let b = a; b <= 6; b++) pool.push(new Array(a, b));
+  pool.sort(() => Math.random() - 0.5);
+
+  let hands = new Array(pool.slice(0, 5), pool.slice(5, 10), pool.slice(10, 15), pool.slice(15, 20));
+  let chain = new Array(pool[20]);
+  let leftEnd = chain[0][0], rightEnd = chain[0][1];
+  let turn = 0, botTimer = 0.85, passCount = 0, slamAnim = 0, privacyLock = false;
+
+  function canMatch(tile) {
+    return tile[0] === leftEnd || tile[1] === leftEnd || tile[0] === rightEnd || tile[1] === rightEnd;
+  }
+
+  function advanceTurn() {
+    turn = (turn + 1) % 4;
+    botTimer = 0.85;
+    privacyLock = (humanCount > 1 && turn < humanCount);
+  }
+
+  function placeTile(pIdx, tIdx) {
+    const t = hands[pIdx].splice(tIdx, 1)[0];
+    if (t[1] === leftEnd) { chain.unshift(new Array(t[0], t[1])); leftEnd = t[0]; }
+    else if (t[0] === leftEnd) { chain.unshift(new Array(t[1], t[0])); leftEnd = t[1]; }
+    else if (t[0] === rightEnd) { chain.push(new Array(t[0], t[1])); rightEnd = t[1]; }
+    else if (t[1] === rightEnd) { chain.push(new Array(t[1], t[0])); rightEnd = t[0]; }
+
+    passCount = 0; slamAnim = 1;
+    AudioEngine.slam(); triggerShake(8, 0.18);
+    spawnParticles(W / 2, H / 2, P_COLORS[pIdx], 18, 220);
+
+    if (hands[pIdx].length === 0) {
+      const ranks = new Array(0, 1, 2, 3).sort((a, b) => hands[a].length - hands[b].length);
+      finishRound(ranks);
+      return;
+    }
+    advanceTurn();
+  }
+
+  function drawDomino3D(x, y, a, b, horiz = true, highlight = false, scale = 1) {
+    ctx.save();
+    ctx.translate(x, y); ctx.scale(scale, scale);
+    if (!horiz) ctx.rotate(Math.PI / 2);
+    if (highlight) { ctx.shadowColor = '#facc15'; ctx.shadowBlur = 16; }
+
+    ctx.fillStyle = '#475569';
+    ctx.beginPath(); ctx.roundRect(-28, -12, 56, 30, 7); ctx.fill();
+    ctx.shadowBlur = 0;
+
+    const grad = ctx.createLinearGradient(0, -14, 0, 14);
+    grad.addColorStop(0, '#ffffff'); grad.addColorStop(1, '#e2e8f0');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.roundRect(-28, -14, 56, 28, 7); ctx.fill();
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5; ctx.stroke();
+
+    ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(0, 11); ctx.stroke();
+    ctx.fillStyle = '#eab308'; ctx.beginPath(); ctx.arc(0, 0, 2.2, 0, Math.PI * 2); ctx.fill();
+
+    const drawDots = (val, ox) => {
+      ctx.fillStyle = val === 6 || val === 1 ? '#dc2626' : '#0f172a';
+      const pts = {
+        0: new Array(),
+        1: new Array(new Array(0, 0)),
+        2: new Array(new Array(-7, -6), new Array(7, 6)),
+        3: new Array(new Array(-7, -6), new Array(0, 0), new Array(7, 6)),
+        4: new Array(new Array(-7, -6), new Array(7, -6), new Array(-7, 6), new Array(7, 6)),
+        5: new Array(new Array(-7, -6), new Array(7, -6), new Array(0, 0), new Array(-7, 6), new Array(7, 6)),
+        6: new Array(new Array(-7, -7), new Array(0, -7), new Array(7, -7), new Array(-7, 7), new Array(0, 7), new Array(7, 7))
+      }[val];
+      for (let i = 0; i < pts.length; i++) {
+        ctx.beginPath(); ctx.arc(ox + pts[i][0], pts[i][1], 2.5, 0, Math.PI * 2); ctx.fill();
+      }
+    };
+    drawDots(a, -14); drawDots(b, 14);
+    ctx.restore();
+  }
+
+  return {
+    update(dt) {
+      if (slamAnim > 0) slamAnim = Math.max(0, slamAnim - dt * 5);
+      if (privacyLock) return;
+      const validIdx = hands[turn].findIndex(canMatch);
+
+      if (validIdx === -1) {
+        botTimer -= dt;
+        if (botTimer <= 0.3) {
+          spawnText(W / 2, H / 2 - 55, `${getPlayerName(turn)} LEWAT!`, '#facc15');
+          passCount++;
+          if (passCount >= 4) {
+            const ranks = new Array(0, 1, 2, 3).sort((a, b) => hands[a].length - hands[b].length);
+            finishRound(ranks);
+            return;
+          }
+          advanceTurn();
+        }
+        return;
+      }
+
+      if (turn >= humanCount) {
+        botTimer -= dt;
+        if (botTimer <= 0) placeTile(turn, validIdx);
+      }
+    },
+    draw() {
+      const bg = ctx.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, Math.max(W, H) * 0.75);
+      bg.addColorStop(0, '#064e3b'); bg.addColorStop(1, '#021a13');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+      // Ilustrasi Latar Batu Domino Mengambang
+      ctx.save(); ctx.globalAlpha = 0.08; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
+      const bgDom = new Array(new Array(W*0.2, H*0.26, -0.25), new Array(W*0.8, H*0.26, 0.25), new Array(W*0.2, H*0.74, 0.2), new Array(W*0.8, H*0.74, -0.2));
+      for (let i = 0; i < bgDom.length; i++) {
+        ctx.save(); ctx.translate(bgDom[i][0], bgDom[i][1]); ctx.rotate(bgDom[i][2]);
+        ctx.beginPath(); ctx.roundRect(-28, -54, 56, 108, 10); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-22, 0); ctx.lineTo(22, 0); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+
+      const maxPerRow = Math.max(4, Math.floor((W - 280) / 60));
+      for (let idx = 0; idx < chain.length; idx++) {
+        const tile = chain[idx];
+        const row = Math.floor(idx / maxPerRow);
+        const col = idx % maxPerRow;
+        const dirRow = row % 2 === 0 ? col : (maxPerRow - 1 - col);
+        const totalRows = Math.ceil(chain.length / maxPerRow);
+        const tx = W / 2 + (dirRow - (Math.min(chain.length, maxPerRow) - 1) / 2) * 60;
+        const ty = H / 2 + 12 + (row - (totalRows - 1) / 2) * 38;
+        const isLast = idx === 0 || idx === chain.length - 1;
+        drawDomino3D(tx, ty, tile[0], tile[1], true, isLast, isLast ? 1 + slamAnim * 0.25 : 1);
+      }
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      ctx.beginPath(); ctx.roundRect(W / 2 - 175, 50, 350, 24, 99); ctx.fill();
+      ctx.fillStyle = '#facc15'; ctx.font = '900 12px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(`UJUNG KIRI: [ ${leftEnd} ]   •   UJUNG KANAN: [ ${rightEnd} ]`, W / 2, 66);
+
+      const locs = new Array(
+        { x: W / 2, y: H - 38, ang: 0 },
+        { x: W / 2, y: 112, ang: Math.PI },
+        { x: 42, y: H / 2 + 10, ang: Math.PI / 2 },
+        { x: W - 42, y: H / 2 + 10, ang: -Math.PI / 2 }
+      );
+      for (let p = 0; p < 4; p++) {
+        const loc = locs[p], h = hands[p], isHuman = p < humanCount, isTurn = p === turn;
+        const showFront = isHuman && isTurn && !privacyLock;
+        ctx.save(); ctx.translate(loc.x, loc.y); ctx.rotate(loc.ang);
+        for (let i = 0; i < h.length; i++) {
+          const t = h[i];
+          const ox = (i - (h.length - 1) / 2) * 40;
+          const ok = showFront && canMatch(t);
+          if (showFront) drawDomino3D(ox, ok ? -10 : 0, t[0], t[1], false, ok, 0.92);
+          else {
+            ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.roundRect(ox - 13, -22, 26, 44, 6); ctx.fill();
+            ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.8; ctx.stroke();
+          }
+        }
+        ctx.restore();
+
+        // Label Pemain Diberi Jarak Ekstra dari Batu Domino
+        let lx = loc.x, ly = loc.y;
+        if (p === 0) ly = H - 88;
+        else if (p === 1) ly = 158;
+        else if (p === 2) lx = 104;
+        else if (p === 3) lx = W - 104;
+
+        ctx.fillStyle = isTurn ? P_COLORS[p] : 'rgba(15, 23, 42, 0.85)';
+        ctx.beginPath(); ctx.roundRect(lx - 42, ly - 10, 84, 20, 99); ctx.fill();
+        ctx.fillStyle = isTurn && p === 2 ? '#0f172a' : '#fff';
+        ctx.font = '900 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(getPlayerName(p), lx, ly + 0.5);
+      }
+
+      if (privacyLock) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(5, 8, 17, 0.82)'; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = P_COLORS[turn];
+        ctx.beginPath(); ctx.roundRect(W / 2 - 150, H / 2 - 36, 300, 72, 20); ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = turn === 2 ? '#0f172a' : '#ffffff';
+        ctx.font = '900 17px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(`TAP BUKA BATU ${getPlayerName(turn)}`, W / 2, H / 2);
+        ctx.restore();
+      }
+    },
+    onDown(mx, my) {
+      if (turn >= humanCount) return;
+      if (privacyLock) { privacyLock = false; AudioEngine.pop(); return; }
+      const locs = new Array(
+        { x: W / 2, y: H - 38, ang: 0 },
+        { x: W / 2, y: 112, ang: Math.PI },
+        { x: 42, y: H / 2 + 10, ang: Math.PI / 2 },
+        { x: W - 42, y: H / 2 + 10, ang: -Math.PI / 2 }
+      );
+      const loc = locs[turn], h = hands[turn];
+      for (let i = 0; i < h.length; i++) {
+        const ox = (i - (h.length - 1) / 2) * 40;
+        const dx = mx - loc.x, dy = my - loc.y;
+        const rx = dx * Math.cos(-loc.ang) - dy * Math.sin(-loc.ang);
+        const ry = dx * Math.sin(-loc.ang) + dy * Math.cos(-loc.ang);
+        if (Math.abs(rx - ox) < 21 && Math.abs(ry) < 34 && canMatch(h[i])) {
+          placeTile(turn, i);
+          break;
+        }
+      }
+    }
+  };
+}
+
+/* ================= GAME 4: FRUIT SLASH (SIMPEL & SEGAR SESUAI IKON) ================= */
+function createFruitGame() {
+  let scores = new Array(0, 0, 0, 0);
+  let timeLeft = 35;
+  let fruits = new Array(), halves = new Array(), splashes = new Array(), trails = {};
+  let spawnTimer = 0.4;
+
+  const fruitTypes = new Array(
+    { kind: 'watermelon', color: '#f43f5e', pts: 2, r: 44 },
+    { kind: 'orange',     color: '#fb923c', pts: 1, r: 34 },
+    { kind: 'apple',      color: '#ef4444', pts: 1, r: 34 },
+    { kind: 'bomb',       color: '#1e293b', pts: -4, r: 35, bomb: true }
+  );
+
+  function getZone(x, y) {
+    const right = x >= W / 2 ? 1 : 0;
+    const bottom = y >= H / 2 ? 2 : 0;
+    return bottom + right;
+  }
+
+  function spawnFruitInZone(z) {
+    const zx = (z % 2) * (W / 2) + W * 0.25;
+    const zy = Math.floor(z / 2) * (H / 2) + H * 0.48;
+    const item = fruitTypes[Math.floor(Math.random() * fruitTypes.length)];
+    fruits.push({
+      z, item,
+      x: zx + (Math.random() - 0.5) * (W * 0.26),
+      y: zy,
+      vx: (Math.random() - 0.5) * 145,
+      vy: -(280 + Math.random() * 115),
+      rot: (Math.random() - 0.5) * 0.6,
+      vrot: (Math.random() - 0.5) * 4.8,
+      sliced: false
+    });
+  }
+
+  function drawSimpleIconFruit(kind, r) {
+    if (kind === 'watermelon') {
+      const oy = -r * 0.22;
+      ctx.fillStyle = '#15803d';
+      ctx.beginPath(); ctx.arc(0, oy, r, 0.08 * Math.PI, 0.92 * Math.PI); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#dcfce7';
+      ctx.beginPath(); ctx.arc(0, oy, r * 0.86, 0.1 * Math.PI, 0.9 * Math.PI); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#f43f5e';
+      ctx.beginPath(); ctx.arc(0, oy, r * 0.76, 0.12 * Math.PI, 0.88 * Math.PI); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(-r * 0.26, oy + r * 0.34, 2.8, 0, Math.PI * 2);
+      ctx.arc(0, oy + r * 0.45, 2.8, 0, Math.PI * 2);
+      ctx.arc(r * 0.26, oy + r * 0.34, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (kind === 'orange') {
+      ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fdba74'; ctx.beginPath(); ctx.arc(-r * 0.25, -r * 0.25, r * 0.45, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.ellipse(4, -r * 0.92, 10, 5, 0.3, 0, Math.PI * 2); ctx.fill();
+    } else if (kind === 'apple') {
+      ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(0, 2, r * 0.94, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.beginPath(); ctx.ellipse(-r * 0.32, -r * 0.25, 8, 4, -0.6, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#78350f'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, -r * 0.78); ctx.lineTo(4, -r * 1.12); ctx.stroke();
+      ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.ellipse(10, -r * 0.98, 9, 4.5, 0.3, 0, Math.PI * 2); ctx.fill();
+    } else if (kind === 'bomb') {
+      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(0, 2, r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, -r); ctx.quadraticCurveTo(12, -r - 12, 18, -r - 6); ctx.stroke();
+      ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(18, -r - 6, 5, 0, Math.PI * 2); ctx.fill();
     }
   }
 
-  drawLodong();
-  if (p.tokens.every(pos => pos === finishPos)) {
-    playNote(920, 0.35); alert(`👑 JUARA LODONG! ${p.name} memenangkan pertandingan!`); backToLobby(); return;
-  }
-  nextLodongTurn(diceVal === 6 || kicked);
-}
-
-function nextLodongTurn(bonusTurn) {
-  rolled = false;
-  const totalP = ludoPlayers.length;
-  if (!bonusTurn) { do { ludoTurn = (ludoTurn + 1) % totalP; } while (!ludoPlayers[ludoTurn].active); }
-  document.getElementById('ludo-log').innerText = bonusTurn ? '🔥 Bonus giliran! Kocok dadu lagi.' : 'Klik Kocok Dadu atau Dadu Tengah!';
-  updateLodongUI();
-}
-
-function getBoardXY(pIdx, tIdx, pos) {
-  if (boardShape === 'sq') {
-    const S = 56, OFF = 40;
-    const toXY = ([r, c]) => ({ x: OFF + c * S + S / 2, y: OFF + r * S + S / 2 });
-    if (pos === -1) return toXY(SQ_YARDS[pIdx][tIdx]);
-    if (pos <= 50) return toXY(SQ_PATH[(pIdx * 13 + pos) % 52]);
-    return toXY(SQ_HOME[pIdx][pos - 51]);
-  } else {
-    if (pos === -1) return hexYards[pIdx][tIdx];
-    if (pos <= 76) return hexTrack[(pIdx * 13 + pos) % 78];
-    return hexHome[pIdx][pos - 77];
-  }
-}
-
-function drawLodong() {
-  lctx.clearRect(0, 0, 920, 920);
-  if (boardShape === 'sq') drawSquareBoardHD();
-  else drawHexBoardHD();
-
-  ludoPlayers.forEach((p, pIdx) => {
-    if (!p.active) return;
-    p.tokens.forEach((pos, tIdx) => {
-      const pt = getBoardXY(pIdx, tIdx, pos);
-      lctx.fillStyle = 'rgba(0,0,0,0.35)';
-      lctx.beginPath(); lctx.arc(pt.x, pt.y + 6, 18, 0, Math.PI * 2); lctx.fill();
-
-      lctx.fillStyle = p.color;
-      lctx.beginPath(); lctx.arc(pt.x, pt.y, 18, 0, Math.PI * 2); lctx.fill();
-      lctx.fillStyle = '#ffffff';
-      lctx.beginPath(); lctx.arc(pt.x, pt.y, 8, 0, Math.PI * 2); lctx.fill();
-
-      const canMove = (pIdx === ludoTurn && rolled && canTokenMove(pos, diceVal));
-      lctx.lineWidth = canMove ? 6 : 3.5;
-      lctx.strokeStyle = canMove ? '#fde047' : '#0f172a';
-      lctx.stroke();
-    });
-  });
-}
-
-function drawSquareBoardHD() {
-  const S = 56, OFF = 40;
-  lctx.fillStyle = '#1e293b'; lctx.beginPath(); lctx.roundRect(OFF - 14, OFF - 14, 15 * S + 28, 15 * S + 28, 28); lctx.fill();
-  for (let r = 0; r < 15; r++) for (let c = 0; c < 15; c++) {
-    lctx.fillStyle = '#fffbeb'; lctx.fillRect(OFF + c * S, OFF + r * S, S, S);
-    lctx.strokeStyle = '#cbd5e1'; lctx.lineWidth = 2; lctx.strokeRect(OFF + c * S, OFF + r * S, S, S);
-  }
-  const sqYards = new Array(new Array(0,0,0), new Array(0,9,1), new Array(9,9,2), new Array(9,0,3));
-  sqYards.forEach(([yr, yc, idx]) => {
-    lctx.fillStyle = SQ_COLS[idx]; lctx.fillRect(OFF + yc * S, OFF + yr * S, 6 * S, 6 * S);
-    lctx.fillStyle = '#fff'; lctx.beginPath(); lctx.roundRect(OFF + (yc + 1) * S, OFF + (yr + 1) * S, 4 * S, 4 * S, 20); lctx.fill();
-    SQ_YARDS[idx].forEach(([sr, sc]) => {
-      lctx.fillStyle = SQ_COLS[idx]; lctx.beginPath(); lctx.arc(OFF + sc * S + S/2, OFF + sr * S + S/2, 20, 0, Math.PI * 2); lctx.fill();
-    });
-  });
-  SQ_HOME.forEach((arr, idx) => arr.slice(0, 5).forEach(([r, c]) => {
-    lctx.fillStyle = SQ_COLS[idx]; lctx.fillRect(OFF + c * S + 2, OFF + r * S + 2, S - 4, S - 4);
-  }));
-  new Array(0, 8, 13, 21, 26, 34, 39, 47).forEach(idx => {
-    const [r, c] = SQ_PATH[idx];
-    if (idx % 13 === 0) { lctx.fillStyle = SQ_COLS[idx / 13]; lctx.fillRect(OFF + c * S + 2, OFF + r * S + 2, S - 4, S - 4); }
-    lctx.fillStyle = idx % 13 === 0 ? '#fff' : '#94a3b8'; lctx.font = '28px sans-serif'; lctx.textAlign = 'center'; lctx.textBaseline = 'middle';
-    lctx.fillText('★', OFF + c * S + S / 2, OFF + r * S + S / 2 + 2);
-  });
-  const cx = 460, cy = 460;
-  const tris = new Array(
-    new Array(new Array(OFF+6*S,OFF+6*S), new Array(OFF+6*S,OFF+9*S), SQ_COLS[0]),
-    new Array(new Array(OFF+6*S,OFF+6*S), new Array(OFF+9*S,OFF+6*S), SQ_COLS[1]),
-    new Array(new Array(OFF+9*S,OFF+6*S), new Array(OFF+9*S,OFF+9*S), SQ_COLS[2]),
-    new Array(new Array(OFF+6*S,OFF+9*S), new Array(OFF+9*S,OFF+9*S), SQ_COLS[3])
-  );
-  tris.forEach(([p1,p2,col]) => {
-    lctx.fillStyle = col; lctx.beginPath(); lctx.moveTo(cx, cy); lctx.lineTo(p1[0], p1[1]); lctx.lineTo(p2[0], p2[1]); lctx.fill();
-  });
-  lctx.fillStyle = '#0f172a'; lctx.beginPath(); lctx.roundRect(cx - 34, cy - 34, 68, 68, 14); lctx.fill();
-  lctx.strokeStyle = '#fbbf24'; lctx.lineWidth = 4; lctx.stroke();
-  lctx.fillStyle = '#fff'; lctx.font = '900 34px sans-serif'; lctx.textAlign = 'center'; lctx.textBaseline = 'middle'; lctx.fillText(diceVal || '🎲', cx, cy + 2);
-}
-
-function drawHexBoardHD() {
-  const CX = 460, CY = 460;
-  lctx.beginPath();
-  for (let i = 0; i < 6; i++) {
-    const a = ((i * 60) - 150) * Math.PI / 180;
-    const vx = CX + 435 * Math.cos(a), vy = CY + 435 * Math.sin(a);
-    if (i === 0) lctx.moveTo(vx, vy); else lctx.lineTo(vx, vy);
-  }
-  lctx.closePath(); lctx.fillStyle = '#fffbeb'; lctx.fill(); lctx.lineWidth = 10; lctx.strokeStyle = '#1e293b'; lctx.stroke();
-
-  for (let arm = 0; arm < 6; arm++) {
-    const a1 = ((arm * 60) - 150) * Math.PI / 180, a2 = ((arm * 60) - 120) * Math.PI / 180;
-    lctx.beginPath();
-    lctx.moveTo(CX + 115 * Math.cos(a1), CY + 115 * Math.sin(a1)); lctx.lineTo(CX + 425 * Math.cos(a1), CY + 425 * Math.sin(a1));
-    lctx.lineTo(CX + 425 * Math.cos(a2), CY + 425 * Math.sin(a2)); lctx.lineTo(CX + 115 * Math.cos(a2), CY + 115 * Math.sin(a2));
-    lctx.closePath(); lctx.fillStyle = HEX_COLS[arm]; lctx.fill(); lctx.lineWidth = 3; lctx.strokeStyle = '#0f172a'; lctx.stroke();
-
-    lctx.beginPath();
-    lctx.moveTo(CX + 165 * Math.cos((a1+a2)/2), CY + 165 * Math.sin((a1+a2)/2));
-    lctx.lineTo(CX + 380 * Math.cos(a1 + 0.05), CY + 380 * Math.sin(a1 + 0.05));
-    lctx.lineTo(CX + 380 * Math.cos(a2 - 0.05), CY + 380 * Math.sin(a2 - 0.05));
-    lctx.closePath(); lctx.fillStyle = '#fff'; lctx.fill();
+  function sliceFruit(f) {
+    if (f.sliced) return;
+    f.sliced = true;
+    scores[f.z] = Math.max(0, scores[f.z] + f.item.pts);
+    if (f.item.bomb) {
+      AudioEngine.slam(); triggerShake(15, 0.32);
+      spawnParticles(f.x, f.y, '#ffffff', 26, 300);
+      spawnText(f.x, f.y, 'BOM! -4', '#f43f5e');
+    } else {
+      AudioEngine.slash();
+      spawnParticles(f.x, f.y, f.item.color, 16, 220);
+      spawnText(f.x, f.y, `+${f.item.pts}`, '#facc15');
+      splashes.push({ x: f.x, y: f.y, r: f.item.r * 1.15, color: f.item.color, life: 1 });
+      halves.push({ kind: f.item.kind, r: f.item.r, x: f.x - 10, y: f.y, vx: f.vx - 90, vy: f.vy - 40, rot: f.rot, side: -1, life: 1 });
+      halves.push({ kind: f.item.kind, r: f.item.r, x: f.x + 10, y: f.y, vx: f.vx + 90, vy: f.vy - 40, rot: f.rot, side: 1, life: 1 });
+    }
   }
 
-  const drawRotCell = (pt, fill, star) => {
-    lctx.save(); lctx.translate(pt.x, pt.y); lctx.rotate(pt.a);
-    lctx.fillStyle = fill; lctx.fillRect(-15, -20, 30, 40);
-    lctx.strokeStyle = '#334155'; lctx.lineWidth = 2; lctx.strokeRect(-15, -20, 30, 40);
-    if (star) { lctx.fillStyle = fill === '#ffffff' ? '#64748b' : '#fff'; lctx.font = '20px sans-serif'; lctx.textAlign = 'center'; lctx.textBaseline = 'middle'; lctx.fillText('★', 0, 1); }
-    lctx.restore();
+  return {
+    update(dt) {
+      timeLeft -= dt;
+      if (timeLeft <= 0) {
+        const ranks = new Array(0, 1, 2, 3).sort((a, b) => scores[b] - scores[a]);
+        finishRound(ranks);
+        return;
+      }
+
+      spawnTimer -= dt;
+      if (spawnTimer <= 0) {
+        for (let z = 0; z < 4; z++) if (Math.random() < 0.78) spawnFruitInZone(z);
+        spawnTimer = 0.85;
+      }
+
+      for (let i = fruits.length - 1; i >= 0; i--) {
+        const f = fruits[i];
+        f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 410 * dt; f.rot += f.vrot * dt;
+
+        if (f.z >= humanCount && !f.sliced && !f.item.bomb && f.vy > -35 && Math.random() < 0.14) {
+          trails[`com${f.z}`] = new Array({ x: f.x - 42, y: f.y + 30, life: 1 }, { x: f.x + 42, y: f.y - 30, life: 1 });
+          sliceFruit(f);
+        }
+
+        const maxBottom = Math.floor(f.z / 2) * (H / 2) + H * 0.56;
+        if (f.sliced || f.y > maxBottom) fruits.splice(i, 1);
+      }
+
+      for (let i = halves.length - 1; i >= 0; i--) {
+        const h = halves[i];
+        h.x += h.vx * dt; h.y += h.vy * dt; h.vy += 470 * dt; h.rot += h.side * 5 * dt; h.life -= dt * 1.35;
+        if (h.life <= 0) halves.splice(i, 1);
+      }
+
+      for (let i = splashes.length - 1; i >= 0; i--) {
+        splashes[i].life -= dt * 0.55;
+        if (splashes[i].life <= 0) splashes.splice(i, 1);
+      }
+
+      Object.keys(trails).forEach(k => {
+        for (let i = 0; i < trails[k].length; i++) trails[k][i].life -= dt * 5;
+        trails[k] = trails[k].filter(pt => pt.life > 0);
+      });
+    },
+    draw() {
+      const bgs = new Array('#3b0d18', '#0f172a', '#3b1d06', '#062c1e');
+      for (let z = 0; z < 4; z++) {
+        const zx = (z % 2) * (W / 2), zy = Math.floor(z / 2) * (H / 2);
+        const zg = ctx.createRadialGradient(zx + W / 4, zy + H / 4, 20, zx + W / 4, zy + H / 4, Math.max(W, H) * 0.4);
+        zg.addColorStop(0, bgs[z]); zg.addColorStop(1, '#050811');
+        ctx.fillStyle = zg; ctx.fillRect(zx, zy, W / 2, H / 2);
+
+        ctx.save(); ctx.globalAlpha = 0.07; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
+        ctx.translate(zx + W * 0.25, zy + H * 0.25); ctx.rotate(-0.2);
+        ctx.beginPath(); ctx.arc(0, -10, 62, 0.1 * Math.PI, 0.9 * Math.PI); ctx.closePath(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-68, 22); ctx.lineTo(68, -22); ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = 'rgba(255,255,255,0.14)';
+        ctx.font = '900 84px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(scores[z], zx + W / 4, zy + H / 4);
+
+        ctx.fillStyle = P_COLORS[z];
+        ctx.font = '900 13px sans-serif';
+        ctx.fillText(getPlayerName(z), zx + W / 4, zy + (z < 2 ? 62 : H / 2 - 18));
+      }
+
+      for (let i = 0; i < splashes.length; i++) {
+        const sp = splashes[i];
+        ctx.save(); ctx.globalAlpha = sp.life * 0.38; ctx.fillStyle = sp.color;
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke();
+
+      for (let i = 0; i < fruits.length; i++) {
+        const f = fruits[i];
+        ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot);
+        drawSimpleIconFruit(f.item.kind, f.item.r);
+        ctx.restore();
+      }
+
+      for (let i = 0; i < halves.length; i++) {
+        const h = halves[i];
+        ctx.save(); ctx.globalAlpha = h.life; ctx.translate(h.x, h.y); ctx.rotate(h.rot);
+        ctx.beginPath(); ctx.rect(h.side < 0 ? -h.r * 1.4 : 0, -h.r * 1.5, h.r * 1.4, h.r * 3); ctx.clip();
+        drawSimpleIconFruit(h.kind, h.r);
+        ctx.restore();
+      }
+
+      Object.values(trails).forEach(pts => {
+        if (pts.length < 2) return;
+        ctx.save(); ctx.strokeStyle = '#ffffff'; ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 16;
+        ctx.lineWidth = 7; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+        ctx.stroke(); ctx.restore();
+      });
+
+      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(W / 2, H / 2, 34, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4; ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = '900 21px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(Math.ceil(timeLeft), W / 2, H / 2 + 1);
+    },
+    onDown(mx, my, id) { trails[id] = new Array({ x: mx, y: my, life: 1 }); },
+    onMove(mx, my, id) {
+      if (!trails[id]) return;
+      trails[id].push({ x: mx, y: my, life: 1 });
+      const z = getZone(mx, my);
+      for (let i = 0; i < fruits.length; i++) {
+        const f = fruits[i];
+        if (f.z === z && Math.hypot(mx - f.x, my - f.y) < f.item.r + 12) sliceFruit(f);
+      }
+    },
+    onUp(id) { delete trails[id]; }
   };
-  hexTrack.forEach((pt, idx) => {
-    const arm = Math.floor(idx / 13), local = idx % 13;
-    drawRotCell(pt, local === 0 ? HEX_COLS[arm] : '#ffffff', local === 0 || local === 8);
-  });
-  hexHome.forEach((arr, arm) => arr.slice(0, 5).forEach(pt => drawRotCell(pt, HEX_COLS[arm], false)));
-
-  lctx.beginPath();
-  for (let i = 0; i < 6; i++) {
-    const a = ((i * 60) - 150) * Math.PI / 180;
-    const vx = CX + 108 * Math.cos(a), vy = CY + 108 * Math.sin(a);
-    if (i === 0) lctx.moveTo(vx, vy); else lctx.lineTo(vx, vy);
-  }
-  lctx.closePath(); lctx.fillStyle = '#0f172a'; lctx.fill(); lctx.lineWidth = 6; lctx.strokeStyle = '#fbbf24'; lctx.stroke();
-
-  lctx.fillStyle = '#f59e0b'; lctx.beginPath(); lctx.roundRect(CX - 36, CY - 36, 72, 72, 14); lctx.fill();
-  lctx.fillStyle = '#fff'; lctx.font = '900 38px sans-serif'; lctx.textAlign = 'center'; lctx.textBaseline = 'middle';
-  lctx.fillText(diceVal || '🎲', CX, CY + 2);
 }
 
+/* ================= BOOTSTRAP & SW ================= */
 let lp = 0;
 const liv = setInterval(() => {
-  lp += 25;
-  document.getElementById('l-bar').style.width = lp + '%';
-  if (lp >= 100) {
-    clearInterval(liv);
-    setTimeout(() => {
-      document.getElementById('loader').classList.add('hidden');
-    }, 280);
-  }
-}, 140);
-
-
+  lp += 25; document.getElementById('l-bar').style.width = lp + '%';
+  if (lp >= 100) { clearInterval(liv); setTimeout(() => document.getElementById('loader').classList.add('hidden'), 220); }
+}, 110);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 </script>
 </body>

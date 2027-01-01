@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jack4u-games-v5';
+const CACHE_NAME = 'jack4u-games-v7';
 const ASSETS = [
   './',
   './index.html',
